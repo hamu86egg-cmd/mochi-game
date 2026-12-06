@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="description" content="箸でつまんで、上へ引く。急ぐと切れる。天井を突き破り、富士山を越え、月まで届くか。2027年元日のお雑煮ゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="お正月の餅をどこまでも伸ばす">
+<meta property="og:description" content="箸でつまんで、上へ引く。急ぐと切れる。天井を突き破り、富士山を越え、月まで届くか。">
+<meta property="og:url" content="https://hamu86egg-cmd.github.io/mochi-game/">
+<meta property="og:image" content="https://hamu86egg-cmd.github.io/mochi-game/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="お正月の餅をどこまでも伸ばす">
+<meta name="twitter:description" content="箸でつまんで、上へ引く。急ぐと切れる。月まで届くか。">
+<meta name="twitter:image" content="https://hamu86egg-cmd.github.io/mochi-game/thumb.jpg">
+<title>お正月の餅をどこまでも伸ばす</title>
+<style>
+:root{--red:#c4161c;--ink:#1b1410;--paper:#fbf7ee;--gold:#d4a53a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0a08;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:#fff;overscroll-behavior:none}
+canvas{display:block;touch-action:none;position:fixed;inset:0}
+.mincho{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#0d0a08;z-index:50;font-size:14px;letter-spacing:.1em;opacity:.8}
+/* タイトル */
+#title{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 22px calc(34px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(10,6,4,.15) 0%,rgba(10,6,4,0) 30%,rgba(10,6,4,.55) 62%,rgba(10,6,4,.92) 100%)}
+#title.on{display:flex}
+#title .k{font-size:13px;letter-spacing:.35em;color:#f3d48a;margin-bottom:10px}
+#title h1{margin:0 0 6px;font-size:clamp(30px,8.4vw,46px);line-height:1.25;text-align:center;font-weight:700;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+#title p{margin:6px 0 22px;font-size:14px;line-height:1.7;opacity:.88;text-align:center;max-width:420px}
+.choices{display:flex;gap:12px;width:100%;max-width:440px}
+.choice{flex:1;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;border-radius:16px;padding:14px 10px 12px;cursor:pointer;text-align:center;transition:transform .12s,background .2s}
+.choice:active{transform:scale(.97)}
+.choice:hover{background:rgba(255,255,255,.16)}
+.choice b{display:block;font-size:17px;margin-bottom:4px}
+.choice span{font-size:12px;opacity:.8}
+.choice i{display:block;width:44px;height:30px;margin:0 auto 8px;border-radius:6px}
+.choice[data-style=kanto] i{background:linear-gradient(135deg,#f6efdf 60%,#c08a4a);border-radius:5px;box-shadow:0 0 0 8px rgba(214,150,70,.45)}
+.choice[data-style=kansai] i{background:radial-gradient(circle at 40% 35%,#fff,#efe7d4);border-radius:50%;width:34px;height:34px;box-shadow:0 0 0 8px rgba(236,220,186,.6)}
+.small{font-size:11px;opacity:.6;margin-top:14px;text-align:center;line-height:1.6}
+/* HUD */
+#hud{position:fixed;left:0;right:0;top:0;z-index:10;padding:calc(12px + env(safe-area-inset-top)) 16px 26px;background:linear-gradient(180deg,rgba(0,0,0,.32),rgba(0,0,0,0));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;opacity:0;transition:opacity .3s}
+#hud.on{opacity:1}
+#len{font-size:clamp(34px,10vw,54px);font-weight:800;letter-spacing:-.01em;line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.55);font-variant-numeric:tabular-nums}
+#moonDist{font-size:12px;margin-top:6px;color:#ffe7b0;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#thick,#temp{font-size:12px;margin-top:6px;opacity:.92;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#timer{--p:100;width:52px;height:52px;border-radius:50%;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.18) 0);display:grid;place-items:center;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+#timer::before{content:"";position:absolute;width:44px;height:44px;border-radius:50%;background:rgba(20,14,10,.62)}
+#timerNum{position:relative;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+#banner{position:fixed;left:50%;top:22%;transform:translate(-50%,-8px);z-index:12;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s;white-space:nowrap}
+#banner.on{opacity:1;transform:translate(-50%,0)}
+#banner b{display:block;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:clamp(26px,7.5vw,38px);text-shadow:0 2px 14px rgba(0,0,0,.6)}
+#banner span{display:inline-block;margin-top:6px;font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.35)}
+#hint{position:fixed;left:50%;bottom:calc(58px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:11;width:max-content;max-width:min(90vw,460px);text-align:center;font-size:14px;line-height:1.6;padding:10px 16px;border-radius:14px;background:rgba(20,12,8,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .3s;pointer-events:none}
+#hint.on{opacity:1}
+#mute{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;font-size:11px;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:5px 10px;cursor:pointer}
+/* 結果 */
+#result{position:fixed;inset:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:rgba(8,6,4,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#result.on{display:flex;animation:fade .4s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#cardImg{max-width:min(100%,460px);max-height:calc(100% - 210px);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:460px;width:100%}
+.btns a{display:flex;align-items:center;justify-content:center;flex:1;min-width:120px;border-radius:12px;padding:13px 12px;font-size:15px;font-weight:700;text-align:center;text-decoration:none}
+.btns button{flex:1;min-width:120px;border:0;border-radius:12px;padding:13px 12px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+#post{background:#000;color:#fff;border:1px solid rgba(255,255,255,.35)}
+#saveImg{background:#fff;color:#111}
+#saveImg:disabled{opacity:.75}
+#shareNote{font-size:12px;opacity:.85;text-align:center;max-width:460px;line-height:1.5;margin-top:-4px}
+.btns.sub button{min-width:96px}
+#again{background:var(--red);color:#fff}
+#copy,#change{background:rgba(255,255,255,.12);color:#fff;font-weight:500;font-size:13px;padding:10px}
+.btns.sub #again{font-size:14px;padding:10px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="loading">お雑煮を温めています…</div>
+<div id="title" class="on">
+  <div class="k">2027　元日</div>
+  <h1 class="mincho">お正月の餅を<br>どこまでも伸ばす</h1>
+  <p>箸でつまんで、上へ引く。ゆっくりなら伸びて、急ぐと切れる。<br>伸ばし続けると、町を越え、富士山を越え……</p>
+  <div class="choices">
+    <button class="choice" data-style="kanto"><i></i><b>関東風</b><span>焼いた角餅・すまし</span></button>
+    <button class="choice" data-style="kansai"><i></i><b>関西風</b><span>煮た丸餅・白味噌</span></button>
+  </div>
+  <div class="small">音が出ます　・　1回 約30秒（デモ版）</div>
+</div>
+<div id="hud">
+  <div><div id="len">0cm</div><div id="thick"></div><div id="temp"></div><div id="moonDist"></div></div>
+  <div id="timer"><span id="timerNum">30</span></div>
+</div>
+<div id="banner"></div>
+<div id="hint"></div>
+<button id="mute">音：オン</button>
+<div id="result">
+  <img id="cardImg" alt="結果の画像（長押し・右クリックで保存できます）">
+  <div class="btns">
+    <button id="saveImg">① 画像を保存</button>
+    <a id="post" target="_blank" rel="noopener">② Xに投稿</a>
+  </div>
+  <div id="shareNote"></div>
+  <div class="btns sub">
+    <button id="copy">投稿文をコピー</button>
+    <button id="again">もう一回</button>
+    <button id="change">お雑煮を変える</button>
+  </div>
+</div>
+</div>
+<script>
+'use strict';
+// ===== 実データ（リサーチ値） =====
+// 月面までの距離: 2027-01-01 朝の地心距離 約390,900km（Meeus近似で算出）
+// 東京から見た高度約40°の位置補正と月の半径(1,737km)を差し引き、食卓から月面まで ≒ 385,000km
+const MOON_SURFACE = 385000e3;      // m
+const MOON_R = 1737.4e3;            // m
+const EARTH_R = 6371e3;             // m
+const GROUND = -1.3;                // 椀のだし表面(0)から地面までの高さ(m)
+const MOCHI_VOLUME = 45e-6;         // 切り餅1個 約45cm³（約50g）
+const PLAY_TIME = 30;               // 秒
+
+// 高さの目印（地面からではなく「餅の長さ」で判定）
+const MILESTONES = [
+  { L: 0.30,  name: '食卓',            sub: 'お雑煮の上 30cm' },
+  { L: 1.6,   name: '天井を突き抜けた', sub: '1階の天井 1.6m' },
+  { L: 4.25,  name: '2階の天井も',       sub: '2階の天井 4.25m' },
+  { L: 6.95,  name: '屋根を突き破った', sub: '2階建ての屋根 約7m' },
+  { L: 12,    name: '電柱を越えた',     sub: '電柱 約12m' },
+  { L: 60,    name: '町内でいちばん高い', sub: '近所のマンションより上' },
+  { ghost: 1, L: 333,   name: '333m',            sub: '東京タワーと同じ高さ' },
+  { ghost: 1, L: 634,   name: '634m',            sub: '東京スカイツリーと同じ高さ' },
+  { ghost: 1, L: 3776,  name: '富士山を越えた',   sub: '一富士 3,776m' },
+  { ghost: 1, L: 8849,  name: 'エベレストを越えた', sub: '世界最高峰 8,849m' },
+  { L: 10500, name: '旅客機と並んだ',   sub: '巡航高度 約10km' },
+  { L: 50e3,  name: '成層圏の上',       sub: '高度50km・空が黒くなる' },
+  { L: 100e3, name: '宇宙に出た',       sub: 'カーマン・ライン 100km' },
+  { L: 400e3, name: 'ISSの高さ',        sub: '国際宇宙ステーション 約400km' },
+  { L: 3000e3, name: '日本列島の長さ',  sub: '北から南まで 約3,000km' },
+  { L: 12742e3, name: '地球の直径',     sub: '12,742km' },
+  { L: 35786e3, name: '静止衛星の高さ', sub: '気象衛星ひまわり 35,786km' },
+  { L: 40075e3, name: '地球一周ぶん',   sub: '赤道 40,075km' },
+  { L: 100000e3, name: '10万km',        sub: '月まで あと4分の3' },
+  { L: MOON_SURFACE, name: '月に届いた', sub: '2027年元日の朝 約38.5万km' },
+];
+
+const TITLES = [
+  { max: 1,      t: 'ふつうのお雑煮' },
+  { max: 634,    t: '町内でいちばん伸びる餅' },
+  { max: 3776,   t: 'スカイツリー越え' },
+  { max: 100e3,  t: '一富士（富士山越え）' },
+  { max: MOON_SURFACE, t: '宇宙餅' },
+  { max: Infinity, t: '月で餅つき' },
+];
+// 神社本庁が多いとする順位 大吉・吉・中吉・小吉・末吉 を長さに対応
+const FORTUNES = [
+  { max: 0.5,   f: '末吉', m: 'これから伸びる年。焦らずゆっくり。' },
+  { max: 30,    f: '小吉', m: 'ささやかな幸せが、細く長く続く年。' },
+  { max: 3776,  f: '中吉', m: '町を越えて、思いが遠くまで届く年。' },
+  { max: 100e3, f: '吉',   m: '一富士の年。高い目標ほどよく伸びる。' },
+  { max: MOON_SURFACE, f: '大吉', m: '空の上まで運が伸びる年。' },
+  { max: Infinity, f: '大吉', m: '月のうさぎも驚く、文句なしの一年。' },
+];
+const COMPARE = [
+  { L: MOON_SURFACE, n: '月までの距離', u: '' },
+  { L: 40075e3, n: '地球', u: '周' },
+  { L: 3000e3, n: '日本列島', u: '個' },
+  { L: 3776, n: '富士山', u: '個' },
+  { L: 634, n: 'スカイツリー', u: '本' },
+  { L: 12, n: '電柱', u: '本' },
+  { L: 1.6, n: '天井', u: '個' },
+  { L: 0.0001, n: 'お椀', u: '' },
+];
+const THICK = [ // 直径(m)の目安
+  { d: 0.02,   n: '親指くらい' },
+  { d: 0.005,  n: '鉛筆くらい' },
+  { d: 0.0017, n: 'うどん級' },
+  { d: 0.0013, n: 'そうめん級' },
+  { d: 0.00008, n: '髪の毛級' },
+  { d: 0.000005, n: 'クモの糸級' },
+  { d: 0.0000008, n: '細菌級' },
+  { d: 0, n: '光の波長より細い' },
+];
+
+// ===== 陸地の輪郭（経度, 緯度）おおよその手描きデータ =====
+const LANDS = [
+ // 北海道
+ [[141.9,45.5],[142.9,44.7],[144.3,44.1],[145.3,44.35],[145.8,43.4],[145.2,43.0],[143.9,42.9],[143.3,42.0],[141.7,42.6],[140.8,41.8],[140.0,41.4],[139.9,42.4],[140.5,43.2],[141.4,43.2],[141.6,44.4]],
+ // 本州
+ [[141.4,41.4],[141.5,40.6],[141.9,40.2],[142.0,39.5],[141.6,38.4],[141.0,38.2],[141.0,37.0],[140.6,36.3],[140.9,35.7],[140.4,35.1],[139.85,34.9],[139.9,35.6],[139.6,35.3],[139.2,35.25],[138.9,34.6],[138.7,35.1],[138.2,34.6],[137.0,34.6],[136.85,34.3],[136.2,34.0],[135.8,33.45],[135.1,34.2],[135.4,34.7],[134.2,34.65],[133.0,34.4],[132.4,34.3],[131.9,33.95],[130.9,34.0],[131.0,34.4],[131.8,34.7],[132.6,35.45],[133.4,35.5],[134.5,35.55],[135.4,35.55],[136.0,35.7],[136.1,36.3],[136.7,36.8],[136.8,37.3],[137.3,37.5],[137.0,36.8],[137.8,37.1],[138.9,37.8],[139.6,38.6],[139.75,39.9],[140.0,40.6],[140.3,41.2],[140.9,41.15],[141.2,41.0]],
+ // 四国
+ [[132.0,33.6],[132.5,33.0],[132.97,32.75],[133.6,33.5],[134.2,33.25],[134.7,33.8],[134.6,34.2],[133.6,34.35],[132.9,34.1]],
+ // 九州
+ [[130.9,33.9],[131.7,33.6],[131.9,33.0],[131.45,31.9],[131.3,31.4],[130.7,31.0],[130.2,31.25],[130.2,31.9],[130.45,32.6],[130.2,32.8],[129.8,32.7],[129.7,33.2],[130.3,33.65]],
+ // 樺太
+ [[142.0,46.0],[143.4,46.5],[143.4,49.0],[144.4,49.0],[142.8,51.5],[143.3,54.0],[142.5,54.3],[141.8,52.0],[142.1,48.0],[141.9,46.6]],
+ // 台湾
+ [[121.5,25.3],[122.0,25.0],[121.4,23.0],[120.85,22.0],[120.2,22.8],[120.1,23.5],[120.8,24.6]],
+ // 海南
+ [[110.0,20.0],[111.0,19.6],[110.3,18.4],[109.5,18.2],[108.65,19.1],[109.2,19.9]],
+ // ルソン
+ [[120.6,18.5],[122.2,18.5],[122.0,16.5],[121.6,15.9],[121.6,14.2],[124.0,12.6],[123.0,13.1],[121.5,13.8],[120.9,14.5],[120.0,16.0]],
+ // ミンダナオ・ビサヤ
+ [[122.0,6.9],[123.5,8.6],[125.5,9.8],[126.6,7.3],[125.6,5.6],[124.0,6.6]],
+ [[121.9,11.8],[123.1,11.2],[123.9,10.2],[123.2,9.2],[122.4,9.8]],
+ [[124.3,12.5],[125.7,12.0],[125.3,10.4],[124.5,11.2]],
+ // ボルネオ
+ [[109.0,1.5],[111,1.6],[113,3.2],[115.4,5.3],[116.8,7.0],[117.6,6.4],[119.2,5.2],[118.0,4.3],[117.6,2.0],[118.9,1.0],[117.5,0],[116.5,-2.3],[116.0,-3.9],[114.5,-4.0],[110.2,-2.9],[109.3,-0.6]],
+ // スマトラ
+ [[95.3,5.6],[97.5,5.2],[100.0,2.5],[103.8,-1.0],[106.0,-3.2],[105.7,-5.9],[104.5,-5.9],[101.6,-3.2],[99.0,0],[97.0,2.3]],
+ // ジャワ
+ [[105.2,-6.8],[106.0,-5.9],[108.3,-6.3],[110.4,-6.9],[112.7,-6.9],[114.4,-7.7],[114.4,-8.6],[111,-8.3],[108,-7.8]],
+ // スラウェシ
+ [[118.8,-3.0],[119.4,-5.5],[120.4,-5.6],[121.3,-4.0],[122.8,-4.7],[121.3,-1.0],[123.3,-0.9],[121.0,0.5],[125.0,1.5],[120.8,1.3],[119.8,0.0],[119.4,-1.0]],
+ // ニューギニア
+ [[131.0,-1.3],[134.2,-0.9],[136,-1.8],[138,-1.6],[141,-2.6],[144.5,-3.8],[146.0,-5.5],[147.8,-6.2],[150.7,-10.6],[147.2,-9.5],[144.0,-7.6],[142.0,-9.2],[140.9,-9.1],[138.7,-8.4],[137.6,-5.2],[134.3,-3.9],[132.8,-4.0],[132.0,-2.8]],
+ // オーストラリア
+ [[114.1,-21.8],[113.5,-26.0],[115.0,-29.5],[115.7,-32],[115.0,-34.3],[118,-35.1],[121.9,-33.9],[126,-32.3],[129,-31.7],[131.8,-31.5],[134.2,-32.7],[135.9,-34.8],[137.8,-33.0],[138.5,-34.9],[139.7,-37.0],[141.6,-38.4],[144.9,-37.9],[146.4,-39.1],[149.9,-37.5],[150.9,-34.4],[151.2,-33.9],[153.1,-30.3],[153.6,-28.6],[153.1,-25.0],[150.8,-22.5],[148.7,-20.2],[146.2,-18.8],[145.4,-16.4],[145.3,-15.0],[143.6,-14.2],[142.5,-10.7],[141.6,-12.9],[141.5,-15.5],[140.8,-17.4],[139.3,-17.4],[137.4,-15.8],[135.5,-15.0],[136.8,-12.2],[132.6,-11.3],[130.8,-12.4],[129.5,-15],[127.8,-14.2],[125.2,-14.6],[122.2,-18],[121,-19.5],[118.6,-20.3],[116.7,-20.6]],
+ // タスマニア
+ [[144.7,-40.7],[148.3,-40.9],[148.0,-43.2],[146.0,-43.6],[145.2,-42.2]],
+ // ニュージーランド
+ [[172.7,-34.4],[174.8,-36.8],[178.5,-37.7],[177,-39.3],[175.0,-41.6],[174.6,-41.3],[173.7,-39.3],[174.3,-38.0]],
+ [[172.7,-40.5],[174.3,-41.7],[173.0,-43.5],[171.2,-44.4],[169.0,-46.6],[166.5,-46.0],[168.0,-44.0],[170.8,-42.4]],
+ // スリランカ
+ [[79.8,9.8],[81.9,7.5],[81.0,6.1],[80.0,6.2]],
+ // アラスカ
+ [[192,65.5],[196,66.5],[198,69],[203,71.3],[219,69.6],[235,69.5],[235,52],[226,57.5],[222,59.5],[217,60.0],[211,59.3],[208.5,57.7],[203,56.6],[197,54.8],[199.5,56.4],[201.5,58],[198,58.7],[194,59.8],[194.5,62.3]],
+ // ユーラシア東部（大陸）
+ [[50,76],[80,73],[100,77],[115,73.5],[130,71.5],[150,71.5],[170,70],[180,68.8],[190,66.3],[186,64.5],[178,62.5],[170,60],[163.5,59.8],[162.5,56],[160.5,54.5],[158.6,53],[156.7,51],[156,53.5],[156.5,57.5],[160,61.5],[155,59.5],[151,59.5],[143,59.3],[137.5,54.5],[141,52.5],[140.5,50],[140,48],[138.5,46.8],[135.5,43.7],[133,42.8],[131.8,43.1],[130.7,42.3],
+  [129.8,41.8],[128.9,40.9],[127.5,39.8],[128.3,38.6],[129.4,37.5],[129.4,36.0],[129.0,35.1],[127.5,34.6],[126.4,34.8],[126.6,37.0],[124.8,38.1],[125.2,39.2],[124.4,40.0],
+  [122.2,40.5],[121.2,38.8],[122.0,40.4],[121.0,40.9],[119.5,39.9],[118,39.1],[119,37.2],[120.7,37.8],[122.6,37.4],[120.3,36.0],[119.2,34.8],[120.9,32.6],[121.9,30.9],[121.9,29.9],[121.0,28.0],[119.6,26.0],[118.1,24.5],[116.6,23.3],[114.2,22.3],[111,21.5],[110,20.3],[109.5,21.5],[108,21.5],[106.7,20.7],[105.8,19],[106.6,17.5],[108.2,16.0],[109.2,13.6],[109,11.5],[106.8,10.4],[105,8.6],[104.8,10.3],[103,11],[100.9,12.7],[100.3,13.5],[99.2,10.5],[100.4,7.2],[101.3,2.8],[103.9,1.3],[104.3,1.6],[103.4,4.0],[102.2,6.2],[100.4,7.2],
+  [98.4,8],[98.5,12],[97.7,16.5],[94.3,16],[94.5,18.9],[92.3,20.7],[91.8,22.3],[90.3,21.9],[88.0,21.7],[86.9,20.7],[85,19.3],[82.3,16.6],[80.3,15],[80.3,13.1],[79.8,10.3],[77.5,8.1],[76.3,9.9],[74.8,12.9],[73.3,16.9],[72.8,19],[72.7,21.2],[70.0,22.4],[68.9,22.3],[70.2,23.4],[68.5,23.7],[67.0,24.8],[62,25.2],[57,25.7],[56.3,27.1],[50,29],[50,76]],
+];
+
+// 月の海（月面座標: 緯度, 経度, 半径(度)）
+const MARIA = [
+  [33,-16,17,1], [28,17,10.5,1], [8.5,31,13,1], [17,59,8.5,1], [-7.8,51,12,1], [-15,35,6,0.95],
+  [-21,-17,11,0.9], [-24,-39,6.5,1], [18,-57,14,0.9], [5,-50,12,0.85], [30,-50,11,0.85], [-5,-36,9,0.8],
+  [56,1,6,0.75], [56,-20,6,0.7], [56,25,6,0.7], [13,3.6,4.5,0.85], [7.5,-31,7,0.75], [-10,-23,6,0.8],
+  [-5,-15,4,0.6], [42,-40,6,0.75],
+];
+
+'use strict';
+// ===== ノイズ =====
+function hash2(x, y, s) {
+  let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function vnoise(x, y, s, wrap) {
+  const xi = Math.floor(x), yi = Math.floor(y);
+  const xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const w = wrap || 1e9;
+  const x0 = ((xi % w) + w) % w, x1 = (((xi + 1) % w) + w) % w;
+  const a = hash2(x0, yi, s), b = hash2(x1, yi, s), c = hash2(x0, yi + 1, s), d = hash2(x1, yi + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y, s, oct, wrap) {
+  let f = 0, amp = 0.5, fr = 1;
+  for (let i = 0; i < oct; i++) { f += amp * vnoise(x * fr, y * fr, s + i * 17, wrap ? wrap * fr : 0); amp *= 0.5; fr *= 2; }
+  return f;
+}
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+// ===== 地球テクスチャ（正距円筒 経度0..360） =====
+const EW = 1024, EH = 512;
+let earthTex = null, cloudTex = null;
+function buildEarth() {
+  const c = document.createElement('canvas'); c.width = EW; c.height = EH;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, EW, EH);
+  const P = (lon, lat) => [((lon % 360) + 360) % 360 / 360 * EW, (90 - lat) / 180 * EH];
+  g.fillStyle = '#fff';
+  for (const poly of LANDS) {
+    g.beginPath();
+    let prevX = null;
+    poly.forEach((p, i) => {
+      let [x, y] = P(p[0], p[1]);
+      if (prevX !== null && Math.abs(x - prevX) > EW / 2) x += x < prevX ? EW : -EW;
+      prevX = x;
+      i ? g.lineTo(x, y) : g.moveTo(x, y);
+    });
+    g.closePath(); g.fill();
+  }
+  // 南極
+  g.beginPath(); g.moveTo(0, EH);
+  for (let x = 0; x <= EW; x += 8) g.lineTo(x, (90 + 67 + 3 * Math.sin(x * 0.03) + 2 * Math.sin(x * 0.11)) / 180 * EH);
+  g.lineTo(EW, EH); g.fill();
+  const mask = g.getImageData(0, 0, EW, EH).data;
+  // 海岸の浅瀬用ぼかし
+  const c2 = document.createElement('canvas'); c2.width = EW; c2.height = EH;
+  const g2 = c2.getContext('2d'); g2.filter = 'blur(3px)'; g2.drawImage(c, 0, 0);
+  const near = g2.getImageData(0, 0, EW, EH).data;
+  const out = new Uint8ClampedArray(EW * EH * 3);
+  for (let y = 0; y < EH; y++) {
+    const lat = 90 - (y + 0.5) / EH * 180;
+    for (let x = 0; x < EW; x++) {
+      const lon = (x + 0.5) / EW * 360;
+      const i = (y * EW + x), m = mask[i * 4] / 255, nr = near[i * 4] / 255;
+      const n = fbm(x / 32, y / 32, 3, 5, EW / 32);
+      let r, gg, b;
+      if (m > 0.5) {
+        // 植生・乾燥・雪（1月）
+        const al = Math.abs(lat);
+        let veg = [62, 92, 44];
+        if (al < 15) veg = [38, 78, 34];
+        const dry = (lon > 118 && lon < 146 && lat < -19 && lat > -33) ? 1 : (lon > 60 && lon < 118 && lat > 36 && lat < 48) ? 0.9 : (lon > 50 && lon < 75 && lat > 22 && lat < 40) ? 1 : (lon > 78 && lon < 100 && lat > 28 && lat < 37) ? 0.6 : 0;
+        const desert = [176, 140, 96];
+        r = lerp(veg[0], desert[0], dry); gg = lerp(veg[1], desert[1], dry); b = lerp(veg[2], desert[2], dry);
+        r *= 0.8 + n * 0.45; gg *= 0.8 + n * 0.45; b *= 0.8 + n * 0.45;
+        // 冬の北半球の積雪（シベリア・北海道・日本海側の山）
+        let snow = smooth(44, 54, lat + (n - 0.5) * 10);
+        if (lon > 78 && lon < 100 && lat > 28 && lat < 37) snow = Math.max(snow, 0.55 * smooth(0.4, 0.7, n));
+        if (lon > 135.5 && lon < 141 && lat > 35.3 && lat < 41) snow = Math.max(snow, 0.7 * smooth(0.45, 0.6, n));
+        if (lat < -62) snow = 1;
+        r = lerp(r, 236, snow); gg = lerp(gg, 240, snow); b = lerp(b, 245, snow);
+      } else {
+        const sh = smooth(0.05, 0.7, nr);
+        r = lerp(8, 24, sh) + n * 6; gg = lerp(30, 88, sh) + n * 8; b = lerp(78, 128, sh) + n * 10;
+      }
+      out[i * 3] = r; out[i * 3 + 1] = gg; out[i * 3 + 2] = b;
+    }
+  }
+  earthTex = { data: out, mask };
+  // 雲（冬型の筋状雲：日本海、北太平洋の低気圧、熱帯収束帯）
+  const cl = new Uint8ClampedArray(EW * EH);
+  for (let y = 0; y < EH; y++) {
+    const lat = 90 - (y + 0.5) / EH * 180;
+    for (let x = 0; x < EW; x++) {
+      const lon = (x + 0.5) / EW * 360;
+      let base = fbm(x / 64, y / 40, 11, 6, EW / 64);
+      let cov = 0.56;
+      if (Math.abs(lat + 5) < 10) cov -= 0.07;                        // 熱帯収束帯（1月は南寄り）
+      if (lat > 38 && lat < 60 && lon > 155 && lon < 215) cov -= 0.1; // 北太平洋の低気圧
+      if (Math.abs(lat - 22) < 8) cov += 0.08;                         // 亜熱帯高気圧で晴れ
+      if (lon > 139.3 && lon < 146 && lat > 31 && lat < 37.2) cov += 0.25; // 太平洋側は冬晴れ
+      let v = smooth(cov, cov + 0.22, base);
+      // 日本海の筋状雲（北西→南東）
+      if (lon > 128 && lon < 141 && lat > 34.5 && lat < 44) {
+        const u = (lon - 128) * 0.7 + (lat - 34.5) * 0.7, w = (lon - 128) * 0.7 - (lat - 34.5) * 0.7;
+        const streak = Math.pow(Math.abs(Math.sin(w * 5.2 + fbm(u, w, 5, 3) * 2)), 6) * smooth(0, 3, u);
+        const land = earthTex.mask[(y * EW + x) * 4] > 128 ? 0.15 : 1;
+        v = Math.max(v, streak * 0.85 * land);
+      }
+      cl[y * EW + x] = v * 255;
+    }
+  }
+  cloudTex = cl;
+}
+
+// ===== 月テクスチャ（月面座標） =====
+const MW = 512, MH = 256;
+let moonTex = null;
+function buildMoon() {
+  const t = new Float32Array(MW * MH);
+  const crater = [];
+  for (let i = 0; i < 170; i++) crater.push([Math.asin(hash2(i, 1, 9) * 2 - 1) * 180 / Math.PI, hash2(i, 2, 9) * 360 - 180, 0.3 + Math.pow(hash2(i, 3, 9), 4) * 3.2]);
+  crater.push([-43.3, -11.2, 1.2, 1], [9.6, -20.1, 1.3, 1], [-8, -38, 0.8, 1]); // ティコ, コペルニクス, ケプラー付近
+  for (let y = 0; y < MH; y++) {
+    const lat = 90 - (y + 0.5) / MH * 180;
+    for (let x = 0; x < MW; x++) {
+      const lon = (x + 0.5) / MW * 360 - 180;
+      const n = fbm(x / 16, y / 16, 21, 6, MW / 16);
+      let v = 0.74 + (n - 0.5) * 0.25;
+      let mare = 0;
+      for (const [mla, mlo, mr, k] of MARIA) {
+        const d = angDist(lat, lon, mla, mlo);
+        const edge = mr * (0.72 + 0.6 * fbm(x / 8, y / 8, (mla * 7) | 0, 4, MW / 8));
+        mare = Math.max(mare, k * (1 - smooth(edge * 0.55, edge * 1.05, d)));
+      }
+      v = lerp(v, 0.4 + n * 0.14, mare);
+      for (const [cla, clo, cr, ray] of crater) {
+        const d = angDist(lat, lon, cla, clo);
+        if (d < cr * 1.3) {
+          const q = d / cr;
+          v += q < 0.8 ? -0.05 * (1 - q) : q < 1.05 ? 0.05 : 0;
+        }
+        if (ray && d < 30) { // 光条
+          const ang = Math.atan2(lat - cla, lon - clo);
+          v += 0.05 * Math.pow(Math.abs(Math.sin(ang * 9 + 1)), 20) * (1 - d / 30) * (1 - mare * 0.5);
+        }
+      }
+      t[y * MW + x] = clamp(v, 0.15, 1);
+    }
+  }
+  moonTex = t;
+}
+function angDist(la1, lo1, la2, lo2) {
+  const r = Math.PI / 180;
+  const c = Math.sin(la1 * r) * Math.sin(la2 * r) + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.cos((lo1 - lo2) * r);
+  return Math.acos(clamp(c, -1, 1)) / r;
+}
+
+// ===== 球の描画（地球） =====
+// 東京 35.68N, 139.77E。太陽: 2027-01-01 8:00JST の直下点 ≒ 南緯23.0°, 東経195.8°
+const DEG = Math.PI / 180;
+function ecef(lat, lon) { return [Math.cos(lat * DEG) * Math.cos(lon * DEG), Math.cos(lat * DEG) * Math.sin(lon * DEG), Math.sin(lat * DEG)]; }
+const TOKYO = ecef(35.68, 139.77);
+const SUN = ecef(-23.0, 195.8);
+const T_EAST = (() => { const l = 139.77 * DEG; return [-Math.sin(l), Math.cos(l), 0]; })();
+const T_NORTH = (() => { const a = 35.68 * DEG, l = 139.77 * DEG; return [-Math.sin(a) * Math.cos(l), -Math.sin(a) * Math.sin(l), Math.cos(a)]; })();
+function globeBasis(theta) {
+  const s = Math.sin(theta), c = Math.cos(theta);
+  const ey = [0, 1, 2].map(i => s * TOKYO[i] + c * T_NORTH[i]);
+  const ez = [0, 1, 2].map(i => c * TOKYO[i] - s * T_NORTH[i]);
+  return { ex: T_EAST, ey, ez };
+}
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+let globeCanvas = null, globeCtx = null, globeImg = null, globeKey = '';
+function renderGlobe(size, theta, t) {
+  size = Math.max(16, Math.min(560, Math.round(size)));
+  const key = size + '|' + theta.toFixed(3) + '|' + Math.round(t * 2);
+  if (key === globeKey) return globeCanvas;
+  globeKey = key;
+  if (!globeCanvas || globeCanvas.width !== size) {
+    globeCanvas = document.createElement('canvas'); globeCanvas.width = globeCanvas.height = size;
+    globeCtx = globeCanvas.getContext('2d'); globeImg = globeCtx.createImageData(size, size);
+  }
+  const { ex, ey, ez } = globeBasis(theta);
+  const d = globeImg.data, half = size / 2;
+  const sEx = dot3(SUN, ex), sEy = dot3(SUN, ey), sEz = dot3(SUN, ez);
+  // ハーフベクトル（視線 +z）
+  let hx = sEx, hy = sEy, hz = sEz + 1; const hl = Math.hypot(hx, hy, hz); hx /= hl; hy /= hl; hz /= hl;
+  const cloudShift = t * 0.02;
+  for (let py = 0; py < size; py++) {
+    const v = (half - py - 0.5) / half;
+    for (let px = 0; px < size; px++) {
+      const u = (px + 0.5 - half) / half;
+      const rr = u * u + v * v;
+      const o = (py * size + px) * 4;
+      if (rr > 1) { d[o + 3] = 0; continue; }
+      const z = Math.sqrt(1 - rr);
+      const X = u * ex[0] + v * ey[0] + z * ez[0];
+      const Y = u * ex[1] + v * ey[1] + z * ez[1];
+      const Z = u * ex[2] + v * ey[2] + z * ez[2];
+      const lat = Math.asin(clamp(Z, -1, 1)) / DEG;
+      let lon = Math.atan2(Y, X) / DEG; if (lon < 0) lon += 360;
+      const tx = Math.min(EW - 1, (lon / 360 * EW) | 0), ty = Math.min(EH - 1, ((90 - lat) / 180 * EH) | 0);
+      const ti = ty * EW + tx;
+      let r = earthTex.data[ti * 3], g = earthTex.data[ti * 3 + 1], b = earthTex.data[ti * 3 + 2];
+      const fx = (lon / 360 * EW + cloudShift * EW) % EW, fy = Math.min(EH - 1.001, (90 - lat) / 180 * EH);
+      const cx0 = fx | 0, cy0 = fy | 0, cx1 = (cx0 + 1) % EW, ax = fx - cx0, ay = fy - cy0;
+      const cv = ((cloudTex[cy0 * EW + cx0] * (1 - ax) + cloudTex[cy0 * EW + cx1] * ax) * (1 - ay) + (cloudTex[(cy0 + 1) * EW + cx0] * (1 - ax) + cloudTex[(cy0 + 1) * EW + cx1] * ax) * ay) / 255;
+      r = lerp(r, 245, cv * 0.92); g = lerp(g, 247, cv * 0.92); b = lerp(b, 250, cv * 0.92);
+      const ndl = u * sEx + v * sEy + z * sEz;
+      const day = smooth(-0.12, 0.25, ndl);
+      const lit = 0.07 + 0.95 * Math.pow(Math.max(0, ndl), 0.7) + 0.12 * day;
+      r *= lit; g *= lit; b *= lit;
+      const isSea = earthTex.mask[ti * 4] < 128;
+      if (isSea && cv < 0.4) {
+        const sp = Math.pow(Math.max(0, u * hx + v * hy + z * hz), 70) * (1 - cv) * day;
+        r += sp * 200; g += sp * 190; b += sp * 170;
+      }
+      // 大気の青み（縁ほど強い）
+      const rim = Math.pow(1 - z, 2.2) * (0.25 + 0.75 * day);
+      r = lerp(r, 110, rim * 0.6); g = lerp(g, 165, rim * 0.6); b = lerp(b, 255, rim * 0.75);
+      // 夜側の街明かり（陸のみ・少し）
+      if (!isSea && day < 0.2) {
+        const city = Math.pow(fbmCache(tx, ty), 6) * (1 - day * 5);
+        r += city * 230; g += city * 170; b += city * 80;
+      }
+      d[o] = r; d[o + 1] = g; d[o + 2] = b;
+      d[o + 3] = rr > 0.985 ? (1 - rr) / 0.015 * 255 : 255;
+    }
+  }
+  globeCtx.putImageData(globeImg, 0, 0);
+  return globeCanvas;
+}
+let _cityCache = null;
+function fbmCache(x, y) {
+  if (!_cityCache) { _cityCache = new Float32Array(EW * EH); for (let j = 0; j < EH; j++) for (let i = 0; i < EW; i++) _cityCache[j * EW + i] = fbm(i / 3, j / 3, 77, 2); }
+  return _cityCache[y * EW + x];
+}
+
+// ===== 球の描画（月） =====
+// 2027-01-01 朝：月齢約22.6、輝面比約42%（下弦前後）。北半球から見て左側が明るい
+const MOON_PHASE = 99.7 * DEG;
+let moonCanvas = null, moonKey = '';
+function renderMoon(size, earthshine) {
+  size = Math.max(8, Math.min(640, Math.round(size)));
+  const key = size + '|' + earthshine.toFixed(2);
+  if (key === moonKey) return moonCanvas;
+  moonKey = key;
+  moonCanvas = document.createElement('canvas'); moonCanvas.width = moonCanvas.height = size;
+  const g = moonCanvas.getContext('2d'); const img = g.createImageData(size, size); const d = img.data;
+  const half = size / 2;
+  const S = [-Math.sin(MOON_PHASE), 0.05, Math.cos(MOON_PHASE)];
+  for (let py = 0; py < size; py++) {
+    const v = (half - py - 0.5) / half;
+    for (let px = 0; px < size; px++) {
+      const u = (px + 0.5 - half) / half;
+      const rr = u * u + v * v, o = (py * size + px) * 4;
+      if (rr > 1) { d[o + 3] = 0; continue; }
+      const z = Math.sqrt(1 - rr);
+      const lat = Math.asin(v) / DEG, lon = Math.atan2(u, z) / DEG;
+      const tx = Math.min(MW - 1, ((lon + 180) / 360 * MW) | 0), ty = Math.min(MH - 1, ((90 - lat) / 180 * MH) | 0);
+      const alb = moonTex[ty * MW + tx];
+      const ndl = u * S[0] + v * S[1] + z * S[2];
+      // ルナー・ランベルト的な、縁が暗くなりにくい反射
+      const lit = ndl > 0 ? ndl / (ndl + z * 0.6 + 0.05) * 1.5 : 0;
+      const es = earthshine * (0.5 + 0.5 * z);
+      const val = alb * Math.max(lit, 0) + alb * es;
+      d[o] = clamp(val * 255 * 1.02, 0, 255); d[o + 1] = clamp(val * 250, 0, 255); d[o + 2] = clamp(val * 240 + es * 30, 0, 255);
+      d[o + 3] = rr > 0.98 ? (1 - rr) / 0.02 * 255 : 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return moonCanvas;
+}
+// 月面座標 → 円盤上の位置（-1..1）
+function moonProj(lat, lon) { return [Math.cos(lat * DEG) * Math.sin(lon * DEG), Math.sin(lat * DEG), Math.cos(lat * DEG) * Math.cos(lon * DEG)]; }
+
+'use strict';
+// ===== 音（すべてWeb Audioで合成） =====
+const Snd = {
+  ac: null, master: null, stretch: null, muted: false,
+  init() {
+    if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    this.ac = new AC();
+    this.master = this.ac.createGain(); this.master.gain.value = 0.9;
+    const comp = this.ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+    this.master.connect(comp); comp.connect(this.ac.destination);
+    // 残響（短いホール）
+    this.rev = this.ac.createConvolver();
+    const len = this.ac.sampleRate * 2.2, ir = this.ac.createBuffer(2, len, this.ac.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    this.rev.buffer = ir; this.revGain = this.ac.createGain(); this.revGain.gain.value = 0.22;
+    this.rev.connect(this.revGain); this.revGain.connect(this.master);
+    // ノイズ
+    const nb = this.ac.createBuffer(1, this.ac.sampleRate * 2, this.ac.sampleRate), nd = nb.getChannelData(0);
+    let last = 0; for (let i = 0; i < nd.length; i++) { const w = Math.random() * 2 - 1; last = (last + 0.04 * w) / 1.04; nd[i] = last * 3.5; }
+    this.noise = nb;
+    const wb = this.ac.createBuffer(1, this.ac.sampleRate, this.ac.sampleRate), wd = wb.getChannelData(0);
+    for (let i = 0; i < wd.length; i++) wd[i] = Math.random() * 2 - 1;
+    this.white = wb;
+    this.setupStretch();
+  },
+  out(node, wet = 0.3) { node.connect(this.master); if (wet > 0) { const g = this.ac.createGain(); g.gain.value = wet; node.connect(g); g.connect(this.rev); } },
+  // 箸が漆のお椀に当たる「カチッ」
+  kachi(vol = 1) {
+    if (!this.ac) return; const t = this.ac.currentTime;
+    [2300, 3710, 5260].forEach((f, i) => {
+      const o = this.ac.createOscillator(), g = this.ac.createGain();
+      o.type = 'sine'; o.frequency.value = f * (1 + (Math.random() - 0.5) * 0.02);
+      g.gain.setValueAtTime(0.22 * vol / (i + 1), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06 + 0.05 / (i + 1));
+      o.connect(g); this.out(g, 0.15); o.start(t); o.stop(t + 0.2);
+    });
+    const n = this.ac.createBufferSource(); n.buffer = this.white;
+    const bp = this.ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 4200; bp.Q.value = 2;
+    const g = this.ac.createGain(); g.gain.setValueAtTime(0.35 * vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.025);
+    n.connect(bp); bp.connect(g); this.out(g, 0.1); n.start(t); n.stop(t + 0.05);
+  },
+  // 伸びている間の「むにー」
+  setupStretch() {
+    const ac = this.ac;
+    const src = ac.createBufferSource(); src.buffer = this.noise; src.loop = true;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3.5; bp.frequency.value = 500;
+    const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = 120;
+    const lfo = ac.createOscillator(); lfo.frequency.value = 7; const lfoG = ac.createGain(); lfoG.gain.value = 0;
+    lfo.connect(lfoG);
+    const og = ac.createGain(); og.gain.value = 0.0;
+    const ng = ac.createGain(); ng.gain.value = 0.0;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+    const trem = ac.createGain(); trem.gain.value = 1; lfoG.connect(trem.gain);
+    src.connect(bp); bp.connect(ng); ng.connect(trem);
+    o.connect(lp); lp.connect(og); og.connect(trem);
+    this.out(trem, 0.05);
+    src.start(); o.start(); lfo.start();
+    this.stretch = { bp, o, og, ng, lfo, lfoG };
+  },
+  setStretch(speed, danger) { // speed 0..2, danger 0..1
+    if (!this.ac || !this.stretch) return; const t = this.ac.currentTime, s = this.stretch;
+    const a = Math.min(1, speed * 1.2);
+    s.ng.gain.setTargetAtTime(a * 0.32, t, 0.05);
+    s.og.gain.setTargetAtTime(a * 0.07, t, 0.05);
+    s.bp.frequency.setTargetAtTime(300 + speed * 700 + danger * 900, t, 0.05);
+    s.o.frequency.setTargetAtTime(85 + speed * 90 + danger * 60, t, 0.06);
+    s.lfo.frequency.setTargetAtTime(6 + danger * 18, t, 0.05);
+    s.lfoG.gain.setTargetAtTime(danger * 0.8, t, 0.05);
+  },
+  // 切れる「プツン」
+  putsun() {
+    if (!this.ac) return; const t = this.ac.currentTime;
+    this.setStretch(0, 0);
+    const o = this.ac.createOscillator(), g = this.ac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(1100, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.09);
+    g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g); this.out(g, 0.2); o.start(t); o.stop(t + 0.2);
+    const n = this.ac.createBufferSource(); n.buffer = this.white;
+    const hp = this.ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2000;
+    const g2 = this.ac.createGain(); g2.gain.setValueAtTime(0.3, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+    n.connect(hp); hp.connect(g2); this.out(g2, 0.1); n.start(t); n.stop(t + 0.05);
+    // 少し寂しい余韻（箏ふうの下降）
+    this.koto(587.3, t + 0.35, 0.18); this.koto(466.2, t + 0.62, 0.16);
+  },
+  // 箏（カープラス・ストロング）
+  koto(freq, when, vol = 0.25) {
+    if (!this.ac) return; const ac = this.ac, sr = ac.sampleRate;
+    const dur = 2.2, N = Math.floor(sr * dur), buf = ac.createBuffer(1, N, sr), d = buf.getChannelData(0);
+    const period = Math.round(sr / freq); const line = new Float32Array(period);
+    for (let i = 0; i < period; i++) line[i] = (Math.random() * 2 - 1) * (i < period * 0.35 ? 1 : 0.4);
+    let idx = 0, prev = 0;
+    for (let i = 0; i < N; i++) {
+      const cur = line[idx]; const nxt = line[(idx + 1) % period];
+      const v = 0.4985 * (cur + nxt) + 0.0015 * prev; prev = cur;
+      line[idx] = v; d[i] = cur * Math.min(1, i / 30); idx = (idx + 1) % period;
+    }
+    const s = ac.createBufferSource(); s.buffer = buf;
+    const bp = ac.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = freq * 3; bp.gain.value = 6;
+    const g = ac.createGain(); g.gain.value = vol;
+    s.connect(bp); bp.connect(g); this.out(g, 0.35); s.start(when || ac.currentTime);
+  },
+  // 景色が変わったとき（都節音階で少しずつ上がる）
+  scene(level) {
+    if (!this.ac) return;
+    const scale = [293.7, 311.1, 392.0, 440.0, 466.2]; // D Eb G A Bb
+    const i = level % 5, oct = Math.floor(level / 5);
+    const f = scale[i] * Math.pow(2, oct * 0.5);
+    const t = this.ac.currentTime;
+    this.koto(f, t, 0.22); this.koto(f * 1.5, t + 0.07, 0.12);
+  },
+  // 鐘（梵鐘ふう：非整数倍音とうなり）
+  bell() {
+    if (!this.ac) return; const t = this.ac.currentTime;
+    const base = 98;
+    [[1, 0.5, 9], [2.0, 0.28, 6], [2.76, 0.2, 5], [3.97, 0.12, 3.5], [5.4, 0.07, 2.5], [1.003, 0.4, 9]].forEach(([m, a, dec]) => {
+      const o = this.ac.createOscillator(), g = this.ac.createGain();
+      o.frequency.value = base * m; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a * 0.7, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+      o.connect(g); this.out(g, 0.5); o.start(t); o.stop(t + dec + 0.1);
+    });
+    const n = this.ac.createBufferSource(); n.buffer = this.noise;
+    const lp = this.ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 400;
+    const g = this.ac.createGain(); g.gain.setValueAtTime(0.6, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    n.connect(lp); lp.connect(g); this.out(g, 0.4); n.start(t); n.stop(t + 0.4);
+    [587.3, 698.5, 784, 880, 1174.7].forEach((f, i) => this.koto(f, t + 1.2 + i * 0.13, 0.14));
+  },
+  pon() {
+    if (!this.ac) return; const t = this.ac.currentTime;
+    const o = this.ac.createOscillator(), g = this.ac.createGain();
+    o.frequency.setValueAtTime(660, t); o.frequency.exponentialRampToValueAtTime(330, t + 0.15);
+    g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(g); this.out(g, 0.3); o.start(t); o.stop(t + 0.35);
+  },
+  drip() {
+    if (!this.ac) return; const t = this.ac.currentTime;
+    const o = this.ac.createOscillator(), g = this.ac.createGain();
+    const f = 900 + Math.random() * 500;
+    o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 2.2, t + 0.05);
+    g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+    o.connect(g); this.out(g, 0.2); o.start(t); o.stop(t + 0.1);
+  },
+  // 板に当たって「ぐっ」とこらえる鈍い音
+  thud(power = 1) {
+    if (!this.ac) return; const t = this.ac.currentTime;
+    const o = this.ac.createOscillator(), g = this.ac.createGain();
+    o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.12);
+    g.gain.setValueAtTime(0.45 * power, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    o.connect(g); this.out(g, 0.15); o.start(t); o.stop(t + 0.2);
+    // きしむ音
+    const n = this.ac.createBufferSource(); n.buffer = this.white;
+    const bp = this.ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(600, t); bp.frequency.linearRampToValueAtTime(1400, t + 0.12); bp.Q.value = 8;
+    const g2 = this.ac.createGain(); g2.gain.setValueAtTime(0.0001, t); g2.gain.linearRampToValueAtTime(0.25, t + 0.08); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+    n.connect(bp); bp.connect(g2); this.out(g2, 0.1); n.start(t); n.stop(t + 0.16);
+  },
+  // 突き破る「バキッ」：低い衝撃・板が裂ける音・破片
+  crash(kind = 'ceil', power = 1) {
+    if (!this.ac) return; const t = this.ac.currentTime, ac = this.ac;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(85, t); o.frequency.exponentialRampToValueAtTime(32, t + 0.35);
+    g.gain.setValueAtTime(0.9 * power, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+    o.connect(g); this.out(g, 0.35); o.start(t); o.stop(t + 0.5);
+    const n = ac.createBufferSource(); n.buffer = this.white;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(5000, t); lp.frequency.exponentialRampToValueAtTime(400, t + 0.4);
+    const g2 = ac.createGain(); g2.gain.setValueAtTime(0.7 * power, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    n.connect(lp); lp.connect(g2); this.out(g2, 0.4); n.start(t); n.stop(t + 0.55);
+    // 木が裂ける細かいパチパチ
+    for (let i = 0; i < 9; i++) {
+      const w = t + 0.01 + Math.random() * 0.12;
+      const s = ac.createBufferSource(); s.buffer = this.white;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500 + Math.random() * 3500; bp.Q.value = 6;
+      const gg = ac.createGain(); gg.gain.setValueAtTime(0.35, w); gg.gain.exponentialRampToValueAtTime(0.0001, w + 0.025);
+      s.connect(bp); bp.connect(gg); this.out(gg, 0.2); s.start(w); s.stop(w + 0.04);
+    }
+    // 落ちてくる破片
+    for (let i = 0; i < (kind === 'roof' ? 10 : 6); i++) setTimeout(() => this.clatter(kind === 'roof' ? 0.5 : 0.3, kind), 250 + Math.random() * 900);
+  },
+  clatter(vol = 0.3, kind = 'ceil') {
+    if (!this.ac) return; const t = this.ac.currentTime;
+    const f = kind === 'roof' ? 1800 + Math.random() * 1500 : 700 + Math.random() * 900;
+    [1, 2.4, 3.9].forEach((m, i) => {
+      const o = this.ac.createOscillator(), g = this.ac.createGain();
+      o.frequency.value = f * m; g.gain.setValueAtTime(vol * 0.18 / (i + 1), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05 + (kind === 'roof' ? 0.08 : 0.02));
+      o.connect(g); this.out(g, 0.2); o.start(t); o.stop(t + 0.15);
+    });
+  },
+  setMuted(m) { this.muted = m; if (this.master) this.master.gain.value = m ? 0 : 0.9; },
+};
+
+'use strict';
+// ===== 描画 =====
+// ワールド座標(m): 椀のだし表面中心が(0,0)、上が+y
+const cam = { s: 1000, camX: 0, camY: 0, ax: 0, ay: 0, shx: 0, shy: 0 };
+let W = 0, H = 0, DPR = 1, cv, ctx;
+const sx = x => cam.ax + (x - cam.camX) * cam.s + cam.shx;
+const sy = y => cam.ay - (y - cam.camY) * cam.s + cam.shy;
+const viewH = () => H / cam.s;
+
+// 空の色（高度m→色）冬の朝の東京
+const SKY = [[0, [178, 212, 240]], [800, [150, 196, 240]], [3000, [104, 162, 232]], [9000, [58, 116, 210]], [18000, [30, 72, 160]], [32000, [14, 34, 96]], [55000, [5, 12, 40]], [90000, [1, 2, 10]], [150000, [0, 0, 3]]];
+function skyAt(alt) {
+  if (alt <= 0) return SKY[0][1];
+  for (let i = 1; i < SKY.length; i++) if (alt < SKY[i][0]) {
+    const a = SKY[i - 1], b = SKY[i]; const t = (alt - a[0]) / (b[0] - a[0]);
+    return [lerp(a[1][0], b[1][0], t), lerp(a[1][1], b[1][1], t), lerp(a[1][2], b[1][2], t)];
+  }
+  return SKY[SKY.length - 1][1];
+}
+const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+
+let STARS = null;
+function initStars() {
+  STARS = [];
+  for (let i = 0; i < 420; i++) STARS.push([hash2(i, 5, 3), hash2(i, 6, 3), Math.pow(hash2(i, 7, 3), 3) * 1.6 + 0.3, hash2(i, 8, 3)]);
+}
+
+function earthRpx() { return EARTH_R * cam.s; }
+function globeTheta() {
+  const r = earthRpx();
+  return (90 - 38 * smooth(900, 210, r)) * DEG;
+}
+
+function drawSky() {
+  const r = earthRpx();
+  if (r > 900) {
+    // 高度に応じた縦グラデーション
+    const yTop = cam.camY + (cam.ay) / cam.s, yBot = cam.camY - (H - cam.ay) / cam.s;
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    for (let i = 0; i <= 10; i++) {
+      const y = lerp(yTop, yBot, i / 10);
+      g.addColorStop(i / 10, rgb(skyAt(y - GROUND)));
+    }
+    const f = smooth(60e3, 220e3, viewH());
+    ctx.fillStyle = '#000003'; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1 - f; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+    const topAlt = yTop - GROUND;
+    if (topAlt > 20000) drawStars(a => Math.max(f, smooth(25000, 90000, a)), yTop, yBot);
+  } else {
+    ctx.fillStyle = '#000003'; ctx.fillRect(0, 0, W, H);
+    drawStars(() => 1, 0, 0);
+  }
+}
+function drawStars(fn, yTop, yBot) {
+  if (!STARS) initStars();
+  for (const [x, y, sz, tw] of STARS) {
+    const alt = (yTop ? lerp(yTop, yBot, y) : 1e9) - GROUND;
+    const a = fn(alt) * (0.55 + 0.45 * Math.sin(now * 0.002 + tw * 30));
+    if (a < 0.03) continue;
+    ctx.fillStyle = `rgba(255,${240 + tw * 15 | 0},${220 + tw * 35 | 0},${a})`;
+    ctx.fillRect(x * W, y * H, sz, sz);
+  }
+}
+
+// ===== 地球（地平線 / 球体） =====
+function drawEarth() {
+  const R = EARTH_R, rpx = R * cam.s;
+  if (rpx > 900) {
+    // 地平線モード（東京は地球の縁の上）
+    const cy = GROUND - R;
+    const pts = [];
+    const x0 = cam.camX - (cam.ax) / cam.s, x1 = cam.camX + (W - cam.ax) / cam.s;
+    const N = 48;
+    for (let i = 0; i <= N; i++) {
+      const x = lerp(x0, x1, i / N);
+      const y = Math.abs(x) < R ? cy + Math.sqrt(R * R - x * x) : cy;
+      pts.push([sx(x), sy(y)]);
+    }
+    const vh = viewH();
+    ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    ctx.lineTo(W, H + 10); ctx.lineTo(0, H + 10); ctx.closePath();
+    const gy = sy(GROUND);
+    const far = smooth(2000, 200000, vh);
+    const g = ctx.createLinearGradient(0, Math.min(gy, H - 1), 0, H);
+    g.addColorStop(0, rgb([lerp(150, 150, far), lerp(150, 190, far), lerp(138, 225, far)]));
+    g.addColorStop(0.1, rgb([lerp(122, 40, far), lerp(124, 92, far), lerp(112, 150, far)]));
+    g.addColorStop(1, rgb([lerp(92, 14, far), lerp(90, 48, far), lerp(80, 98, far)]));
+    ctx.fillStyle = g; ctx.fill();
+    // 大気の層（地球の縁に沿った青い光）
+    const fa = smooth(60e3, 220e3, vh);
+    if (fa > 0.01) {
+      ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+      for (let k = 0; k < 14; k++) {
+        ctx.strokeStyle = `rgba(110,170,255,${fa * 0.06})`; ctx.lineWidth = Math.max(2, 2 * 45e3 * cam.s * Math.pow((k + 1) / 14, 1.6)); ctx.stroke();
+      }
+    }
+    // 縁の光
+    if (vh > 30000) {
+      ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+      ctx.strokeStyle = `rgba(200,230,255,${0.6 * smooth(30000, 200000, vh)})`; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    return;
+  }
+  // 球体モード
+  const th = globeTheta();
+  const ccx = sx(0), ccy = sy(-R * Math.sin(th) + GROUND);
+  // 大気のにじみ
+  const glow = ctx.createRadialGradient(ccx, ccy, rpx * 0.98, ccx, ccy, rpx * 1.12);
+  glow.addColorStop(0, 'rgba(90,160,255,0.55)'); glow.addColorStop(0.4, 'rgba(60,120,255,0.15)'); glow.addColorStop(1, 'rgba(40,80,255,0)');
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(ccx, ccy, rpx * 1.12, 0, Math.PI * 2); ctx.fill();
+  const img = renderGlobe(rpx * 2 * Math.min(DPR, 1.5), th, now / 1000);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(img, ccx - rpx, ccy - rpx, rpx * 2, rpx * 2);
+  // 静止軌道とひまわり
+  if (rpx < 420) drawGeoRing(ccx, ccy, th);
+}
+function drawGeoRing(ccx, ccy, th) {
+  const { ex, ey, ez } = globeBasis(th);
+  const r = (EARTH_R + 35786e3) * cam.s, rE = EARTH_R * cam.s;
+  const a = smooth(420, 150, EARTH_R * cam.s) * (1 - smooth(60, 12, rE));
+  if (a <= 0.01) return;
+  ctx.save(); ctx.lineWidth = 1;
+  let prev = null;
+  for (let i = 0; i <= 180; i++) {
+    const lo = i * 2 * DEG; const P = [Math.cos(lo), Math.sin(lo), 0];
+    const u = dot3(P, ex), v = dot3(P, ey), z = dot3(P, ez);
+    const X = ccx + u * r, Y = ccy - v * r;
+    const hidden = z < 0 && Math.hypot(X - ccx, Y - ccy) < rE;
+    if (prev && !hidden && !prev[2]) {
+      ctx.strokeStyle = `rgba(160,200,255,${a * (z < 0 ? 0.25 : 0.5)})`;
+      ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(X, Y); ctx.stroke();
+    }
+    prev = [X, Y, hidden];
+  }
+  const P = ecef(0, 140.7);
+  const X = ccx + dot3(P, ex) * r, Y = ccy - dot3(P, ey) * r;
+  ctx.fillStyle = `rgba(255,236,170,${a})`; ctx.beginPath(); ctx.arc(X, Y, 2.5, 0, 7); ctx.fill();
+  label(X + 6, Y - 4, '気象衛星ひまわり（静止軌道）', a * 0.9, 'left');
+  ctx.restore();
+}
+
+function label(x, y, text, a = 1, align = 'left', size = 11, col = '255,255,255') {
+  if (a <= 0.02) return;
+  ctx.font = `600 ${size}px "Hiragino Sans","Noto Sans JP",system-ui,sans-serif`;
+  ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 3; ctx.strokeStyle = `rgba(0,0,0,${0.35 * a})`; ctx.strokeText(text, x, y);
+  ctx.fillStyle = `rgba(${col},${a})`; ctx.fillText(text, x, y);
+}
+
+// ===== 遠景（遠近感のある背景：町並み・小さな富士山） =====
+function drawFarScenery() {
+  const vh = viewH();
+  if (vh > 30000) return;
+  const gy = sy(GROUND);
+  const D = vh * 3;
+  const a = 1 - smooth(8000, 30000, vh);
+  // 富士山（約100km先、冬晴れで雪化粧）
+  {
+    const k = D / (D + 100000);
+    const h = 3776 * k * cam.s;
+    const cx = W * 0.2, base = gy;
+    if (h > 1.5) {
+      ctx.save(); ctx.globalAlpha = a * (1 - smooth(1500, 5000, vh) * 0.85);
+      fujiPath(cx, base, h);
+      const g = ctx.createLinearGradient(0, base - h, 0, base);
+      g.addColorStop(0, 'rgba(120,140,185,0.9)'); g.addColorStop(1, 'rgba(160,185,220,0.5)');
+      ctx.fillStyle = g; ctx.fill();
+      ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(245,248,255,0.95)';
+      ctx.beginPath(); ctx.moveTo(cx - h * 3, base - h * 0.52);
+      for (let i = -16; i <= 16; i++) ctx.lineTo(cx + i * h * 0.1, base - h * (0.64 - 0.05 * Math.abs(Math.sin(i * 2.7)) - (i % 2 ? 0.06 * hash2(i, 1, 1) : 0)));
+      ctx.lineTo(cx + h * 3, base - h * 2); ctx.lineTo(cx - h * 3, base - h * 2); ctx.fill();
+      ctx.restore(); ctx.restore();
+    }
+  }
+  // 都心のビル群（約5km先）
+  {
+    const k = D / (D + 5000);
+    if (k * 200 * cam.s > 1) {
+      ctx.fillStyle = `rgba(118,138,168,${0.75 * a})`;
+      for (let i = 0; i < 60; i++) {
+        const hx = hash2(i, 1, 41), hh = 60 + Math.pow(hash2(i, 2, 41), 2.5) * 190, hw = 20 + hash2(i, 3, 41) * 40;
+        const x = (hx - 0.5) * 3000 * k * cam.s * 1.4 + W / 2;
+        ctx.fillRect(x, gy - hh * k * cam.s, hw * k * cam.s, hh * k * cam.s);
+      }
+      // 電波塔（634m、遠景）
+      const tx = W * 0.72, th = 634 * k * cam.s;
+      if (th > 3) { ctx.fillStyle = `rgba(120,138,170,${0.85 * a})`; towerPath(tx, gy, th); ctx.fill(); }
+    }
+  }
+  // 住宅街の屋根（数百m先）
+  {
+    const k = D / (D + 400);
+    if (k * 8 * cam.s > 1) {
+      for (let row = 0; row < 2; row++) {
+        const kk = D / (D + 400 + row * 600);
+        ctx.fillStyle = row ? `rgba(130,140,150,${0.55 * a})` : `rgba(95,100,105,${0.7 * a})`;
+        for (let i = 0; i < 90; i++) {
+          const x = W / 2 + (i - 45) * 11 * kk * cam.s + hash2(i, row, 5) * 4 * kk * cam.s;
+          const hh = (6 + hash2(i, row + 3, 5) * 5 + (hash2(i, row + 9, 5) > 0.92 ? 25 : 0)) * kk * cam.s, ww = 9 * kk * cam.s;
+          ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, gy - hh * 0.75); ctx.lineTo(x + ww / 2, gy - hh); ctx.lineTo(x + ww, gy - hh * 0.75); ctx.lineTo(x + ww, gy); ctx.fill();
+        }
+      }
+    }
+  }
+}
+// 富士山の断面（山頂からの水平距離km → 標高m のおおよその値）
+const FUJI = [[0, 3776], [0.35, 3740], [1, 3400], [2, 3000], [4, 2300], [7, 1600], [10, 1100], [15, 600], [20, 200], [24, 0]];
+function fujiPath(cx, base, h) {
+  const k = h / 3776; // px/m
+  ctx.beginPath(); ctx.moveTo(cx - 24000 * k, base);
+  const pts = [];
+  for (let i = FUJI.length - 1; i >= 0; i--) pts.push([-FUJI[i][0], FUJI[i][1]]);
+  for (let i = 1; i < FUJI.length; i++) pts.push([FUJI[i][0], FUJI[i][1]]);
+  for (const [xk, e] of pts) ctx.lineTo(cx + xk * 1000 * k, base - e * k + (Math.abs(xk) < 0.3 ? 12 * k : 0));
+  ctx.closePath();
+}
+function towerPath(x, base, h) {
+  const w = h * 0.11;
+  ctx.beginPath(); ctx.moveTo(x - w / 2, base);
+  ctx.lineTo(x - w * 0.18, base - h * 0.55); ctx.lineTo(x - w * 0.3, base - h * 0.55); ctx.lineTo(x - w * 0.3, base - h * 0.58);
+  ctx.lineTo(x - w * 0.12, base - h * 0.58); ctx.lineTo(x - w * 0.1, base - h * 0.7); ctx.lineTo(x - w * 0.2, base - h * 0.71); ctx.lineTo(x - w * 0.2, base - h * 0.73);
+  ctx.lineTo(x - w * 0.06, base - h * 0.73); ctx.lineTo(x - w * 0.02, base - h);
+  ctx.lineTo(x + w * 0.02, base - h); ctx.lineTo(x + w * 0.06, base - h * 0.73); ctx.lineTo(x + w * 0.2, base - h * 0.73); ctx.lineTo(x + w * 0.2, base - h * 0.71);
+  ctx.lineTo(x + w * 0.1, base - h * 0.7); ctx.lineTo(x + w * 0.12, base - h * 0.58); ctx.lineTo(x + w * 0.3, base - h * 0.58); ctx.lineTo(x + w * 0.3, base - h * 0.55);
+  ctx.lineTo(x + w * 0.18, base - h * 0.55); ctx.lineTo(x + w / 2, base); ctx.closePath();
+}
+
+// ===== 同じ縮尺の比較シルエット（インフォグラフィック） =====
+function drawComparisons() {
+  const vh = viewH(), gy = sy(GROUND);
+  const ghost = (a, f) => { if (a < 0.02) return; ctx.save(); ctx.globalAlpha = a; f(); ctx.restore(); };
+  // 634mの塔
+  const vw = vh * W / H;
+  ghost(smooth(150, 400, vh) * (1 - smooth(9000, 25000, vh)), () => {
+    const x = sx(vw * 0.24), h = 634 * cam.s;
+    towerPath(x, gy, h); ctx.fillStyle = 'rgba(235,242,255,0.28)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1; ctx.stroke();
+    label(x, gy - h - 10, '634m', 0.95, 'center');
+  });
+  // 富士山 3,776m（同じ縮尺。裾野は約20km先まで広がる）
+  ghost(smooth(1800, 4200, vh) * (1 - smooth(50000, 150000, vh)), () => {
+    const h = 3776 * cam.s, x = sx(-vw * 0.2);
+    fujiPath(x, gy, h);
+    const g = ctx.createLinearGradient(0, gy - h, 0, gy);
+    g.addColorStop(0, 'rgba(150,170,215,0.55)'); g.addColorStop(1, 'rgba(120,145,190,0.35)');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.save(); fujiPath(x, gy, h); ctx.clip();
+    ctx.fillStyle = 'rgba(250,252,255,0.85)'; ctx.beginPath();
+    const snowY = gy - 2400 * cam.s;
+    ctx.moveTo(x - h * 4, snowY);
+    for (let i = -24; i <= 24; i++) ctx.lineTo(x + i / 24 * h * 1.6, snowY + Math.abs(Math.sin(i * 1.7)) * h * 0.09 + (i % 3 === 0 ? h * 0.06 : 0));
+    ctx.lineTo(x + h * 4, snowY); ctx.lineTo(x + h * 4, gy - h * 1.2); ctx.lineTo(x - h * 4, gy - h * 1.2); ctx.fill();
+    ctx.restore();
+    fujiPath(x, gy, h); ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1; ctx.stroke();
+    label(x, gy - h - 12, '富士山 3,776m', 0.95, 'center');
+  });
+  // エベレスト 8,849m
+  ghost(smooth(9000, 16000, vh) * (1 - smooth(80000, 200000, vh)), () => {
+    const h = 8849 * cam.s, x = sx(vw * 0.24);
+    ctx.beginPath(); ctx.moveTo(x - h * 2.2, gy); ctx.lineTo(x - h * 0.7, gy - h * 0.6); ctx.lineTo(x - h * 0.35, gy - h * 0.72); ctx.lineTo(x, gy - h);
+    ctx.lineTo(x + h * 0.25, gy - h * 0.82); ctx.lineTo(x + h * 0.6, gy - h * 0.78); ctx.lineTo(x + h * 1.1, gy - h * 0.45); ctx.lineTo(x + h * 2.4, gy); ctx.closePath();
+    ctx.fillStyle = 'rgba(200,212,240,0.3)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1; ctx.stroke();
+    label(x, gy - h - 12, 'エベレスト 8,849m', 0.95, 'center');
+  });
+}
+
+// ===== 目盛り（高さの目印線） =====
+function drawMilestoneLines() {
+  const vh = viewH(); let lastY = 1e9;
+  for (const m of MILESTONES) {
+    if (m.L < 3 || m.L >= MOON_SURFACE || (m.ghost && m.L > 400)) continue;
+    const y = sy(m.L + 0.0);
+    if (y < -20 || y > H + 20) continue;
+    const a = smooth(m.L * 0.25, m.L * 0.8, vh) * (1 - smooth(m.L * 5, m.L * 18, vh));
+    if (a < 0.03 || lastY - y < 22) continue;
+    lastY = y;
+    ctx.save(); ctx.setLineDash([4, 6]); ctx.strokeStyle = `rgba(255,255,255,${0.35 * a})`; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(W * 0.56, y); ctx.lineTo(W, y); ctx.stroke(); ctx.restore();
+    label(W - 10, y - 9, m.sub, 0.9 * a, 'right', 10.5);
+  }
+}
+
+// ===== 空の中のもの（雲・旅客機・ISS・カーマンライン） =====
+function drawAirSpace(t) {
+  const vh = viewH();
+  // 巻雲（高度8〜10km）：すじ状の薄い雲
+  const ca = smooth(1500, 5000, vh) * (1 - smooth(150000, 400000, vh));
+  if (ca > 0.02) {
+    for (let i = 0; i < 7; i++) {
+      const cx = (hash2(i, 1, 61) - 0.5) * 60000 + t * 8, cy = 8200 + hash2(i, 2, 61) * 2000, w = 5000 + hash2(i, 3, 61) * 9000;
+      for (let j = 0; j < 9; j++) {
+        const px = cx + (j - 4) * w / 9 + hash2(i, j, 62) * 400, py = cy + Math.sin(j * 1.3 + i) * 120;
+        const X = sx(px), Y = sy(py), rx = w / 7 * cam.s, ry = Math.max(1, (90 + hash2(i, j, 63) * 120) * cam.s);
+        const g = ctx.createRadialGradient(X, Y, 0, X, Y, rx);
+        g.addColorStop(0, `rgba(255,255,255,${0.16 * ca})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.save(); ctx.translate(X, Y); ctx.scale(1, ry / rx); ctx.translate(-X, -Y);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, rx, 0, 7); ctx.fill(); ctx.restore();
+      }
+    }
+  }
+  // 旅客機（高度約10.5km・時速約900km）
+  const pa = smooth(1500, 4000, vh) * (1 - smooth(120000, 300000, vh));
+  if (pa > 0.02) {
+    const px = 9000 - t * 250, py = 10500;
+    const X = sx(px), Y = sy(py), len = Math.max(6, 70 * cam.s);
+    ctx.strokeStyle = `rgba(255,255,255,${0.55 * pa})`; ctx.lineWidth = Math.max(1, 30 * cam.s);
+    ctx.beginPath(); ctx.moveTo(X + len * 0.5, Y); ctx.lineTo(X + Math.min(W, 25000 * cam.s), Y + 2); ctx.stroke();
+    ctx.fillStyle = `rgba(250,250,255,${pa})`;
+    ctx.beginPath(); ctx.moveTo(X - len / 2, Y); ctx.lineTo(X + len / 2, Y - len * 0.06); ctx.lineTo(X + len / 2, Y + len * 0.06); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X + len * 0.15, Y - len * 0.35); ctx.lineTo(X + len * 0.25, Y); ctx.fill();
+    label(X, Y + 14, '旅客機 高度約10km', pa * 0.9, 'center', 10);
+  }
+  // カーマン・ライン 100km
+  const ka = smooth(25000, 60000, vh) * (1 - smooth(1500e3, 4000e3, vh));
+  if (ka > 0.02 && EARTH_R * cam.s > 900) {
+    const y = sy(100e3);
+    ctx.save(); ctx.setLineDash([2, 5]); ctx.strokeStyle = `rgba(150,200,255,${0.6 * ka})`; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.restore();
+    label(12, y - 9, 'ここから宇宙（高度100km）', ka, 'left', 10.5, '190,220,255');
+  }
+  // ISS（高度約410km・秒速7.66km）
+  const ia = smooth(60000, 200000, vh) * (1 - smooth(5000e3, 12000e3, vh));
+  if (ia > 0.02 && EARTH_R * cam.s > 900) {
+    const X = sx(500e3 - t * 7660), Y = sy(410e3);
+    ctx.save(); ctx.globalAlpha = ia; ctx.fillStyle = '#ffe9b0';
+    ctx.fillRect(X - 7, Y - 1, 14, 2); ctx.fillStyle = '#c9a85a'; ctx.fillRect(X - 9, Y - 4, 3, 8); ctx.fillRect(X + 6, Y - 4, 3, 8);
+    ctx.restore();
+    label(X, Y - 12, 'ISS 高度約400km', ia, 'center', 10);
+  }
+}
+
+// ===== 家（断面）と部屋 =====
+const HOUSE = { x0: -3.35, x1: 3.75, floor: -0.80, ceil1: 1.6, floor2: 1.85, ceil2: 4.25, eave: 4.45, ridge: 7.1 };
+function rect(x0, y0, x1, y1, fill) { ctx.fillStyle = fill; ctx.fillRect(sx(x0), sy(y1), (x1 - x0) * cam.s, (y1 - y0) * cam.s); }
+function drawNeighborhood(t) {
+  const vh = viewH();
+  if (vh < 1.2 || vh > 3000) return;
+  const a = smooth(1.2, 3.5, vh);
+  ctx.save(); ctx.globalAlpha = a;
+  // 地面・道
+  rect(-400, GROUND - 0.4, 400, GROUND, '#8a857a');
+  rect(-400, GROUND - 0.06, 400, GROUND, '#8a857a');
+  // 隣の家々
+  const houses = [[-15.5, -6.5, 7.4, '#d8cdb8', '#4f5560'], [6.5, 14.5, 6.8, '#e6e0d2', '#6b4a3a'], [-27, -18, 7.8, '#cfc7b5', '#3f464f'], [17, 26, 7.0, '#ddd3c0', '#56483e'], [-38, -29.5, 6.6, '#e3dccb', '#4c5258'], [28.5, 37, 7.6, '#d4c9b2', '#3e4650']];
+  for (const [x0, x1, hh, wall, roof] of houses) {
+    rect(x0, GROUND, x1, GROUND + hh - 2.2, wall);
+    // 窓
+    for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) rect(x0 + 1 + j * (x1 - x0 - 3), GROUND + 1.1 + k * 2.6, x0 + 2.2 + j * (x1 - x0 - 3), GROUND + 2.3 + k * 2.6, 'rgba(120,150,175,0.9)');
+    ctx.fillStyle = roof; ctx.beginPath();
+    ctx.moveTo(sx(x0 - 0.5), sy(GROUND + hh - 2.2)); ctx.lineTo(sx((x0 + x1) / 2), sy(GROUND + hh)); ctx.lineTo(sx(x1 + 0.5), sy(GROUND + hh - 2.2)); ctx.fill();
+  }
+  // マンション
+  for (const [x0, x1, fl] of [[48, 70, 12], [-95, -68, 14], [110, 128, 9]]) {
+    rect(x0, GROUND, x1, GROUND + fl * 3, '#c9c4bb');
+    for (let f = 0; f < fl; f++) rect(x0, GROUND + f * 3 + 1.0, x1, GROUND + f * 3 + 1.15, 'rgba(90,95,100,0.5)');
+  }
+  // 電柱と電線
+  for (const px of [-4.6, 16.2, 37]) {
+    rect(px - 0.15, GROUND, px + 0.15, GROUND + 12, '#8f8a82');
+    rect(px - 0.9, GROUND + 11.0, px + 0.9, GROUND + 11.15, '#6d6a65');
+    rect(px - 0.6, GROUND + 9.6, px + 0.6, GROUND + 9.72, '#6d6a65');
+  }
+  ctx.strokeStyle = 'rgba(40,40,40,0.65)'; ctx.lineWidth = Math.max(0.6, 0.02 * cam.s);
+  for (const hy of [11.05, 9.65]) {
+    const pts = [-26, -4.6, 16.2, 37, 58];
+    for (let i = 0; i < pts.length - 1; i++) {
+      ctx.beginPath(); ctx.moveTo(sx(pts[i]), sy(GROUND + hy));
+      ctx.quadraticCurveTo(sx((pts[i] + pts[i + 1]) / 2), sy(GROUND + hy - 0.6), sx(pts[i + 1]), sy(GROUND + hy)); ctx.stroke();
+    }
+  }
+  // ブロック塀と門松
+  rect(HOUSE.x1 + 0.4, GROUND, HOUSE.x1 + 2.2, GROUND + 1.2, '#a9a59c');
+  rect(HOUSE.x0 - 2.2, GROUND, HOUSE.x0 - 0.4, GROUND + 1.2, '#a9a59c');
+  drawKadomatsu(HOUSE.x1 + 2.6); drawKadomatsu(HOUSE.x1 + 4.0);
+  ctx.restore();
+}
+function drawKadomatsu(x) {
+  const y = GROUND;
+  rect(x - 0.22, y, x + 0.22, y + 0.45, '#b98b4b');
+  for (const [dx, h] of [[-0.08, 1.15], [0.08, 1.0], [0, 1.3]]) {
+    ctx.fillStyle = '#5f8f3a';
+    ctx.beginPath(); ctx.moveTo(sx(x + dx - 0.05), sy(y + 0.45)); ctx.lineTo(sx(x + dx - 0.05), sy(y + h - 0.1)); ctx.lineTo(sx(x + dx + 0.05), sy(y + h)); ctx.lineTo(sx(x + dx + 0.05), sy(y + 0.45)); ctx.fill();
+  }
+  ctx.fillStyle = '#2f5f2a'; ctx.beginPath(); ctx.ellipse(sx(x), sy(y + 0.55), 0.3 * cam.s, 0.18 * cam.s, 0, 0, 7); ctx.fill();
+}
+
+function drawHouse() {
+  const vh = viewH();
+  if (vh > 400) return;
+  const Hh = HOUSE;
+  const out = smooth(0.9, 2.8, vh);    // 家の外側が見え始める
+  const nearShot = 1 - smooth(0.5, 1.6, vh);
+  // 基礎
+  rect(Hh.x0, GROUND, Hh.x1, Hh.floor, '#9b968c');
+  // 1階の部屋：壁
+  const wallG = ctx.createLinearGradient(sx(Hh.x0), 0, sx(Hh.x1), 0);
+  wallG.addColorStop(0, '#eadfca'); wallG.addColorStop(0.75, '#f3e9d6'); wallG.addColorStop(1, '#f8f0e0');
+  ctx.fillStyle = wallG; ctx.fillRect(sx(Hh.x0), sy(Hh.ceil1), (Hh.x1 - Hh.x0) * cam.s, (Hh.ceil1 - Hh.floor) * cam.s);
+  // 窓（外の朝の空と、昼の月）
+  const wx0 = 1.25, wx1 = 2.75, wy0 = 0.15, wy1 = 1.35;
+  const sg = ctx.createLinearGradient(0, sy(wy1), 0, sy(wy0));
+  sg.addColorStop(0, '#9cc7ee'); sg.addColorStop(1, '#d7e8f5');
+  ctx.fillStyle = sg; ctx.fillRect(sx(wx0), sy(wy1), (wx1 - wx0) * cam.s, (wy1 - wy0) * cam.s);
+  // 窓の外の屋根
+  ctx.fillStyle = 'rgba(90,96,104,0.8)';
+  ctx.beginPath(); ctx.moveTo(sx(wx0), sy(wy0 + 0.25)); ctx.lineTo(sx(wx0 + 0.5), sy(wy0 + 0.42)); ctx.lineTo(sx(wx0 + 1.0), sy(wy0 + 0.28)); ctx.lineTo(sx(wx1), sy(wy0 + 0.36)); ctx.lineTo(sx(wx1), sy(wy0)); ctx.lineTo(sx(wx0), sy(wy0)); ctx.fill();
+  // 昼の月（2027年元日 朝：南西の空、左側が明るい下弦前後）
+  const mr = 0.035 * cam.s;
+  if (mr > 1.5) { ctx.save(); ctx.globalAlpha = 0.55; const m = renderMoon(Math.min(128, mr * 2 * DPR), 0.0); ctx.drawImage(m, sx(2.25) - mr, sy(1.1) - mr, mr * 2, mr * 2); ctx.restore(); }
+  // 窓枠・障子の桟
+  ctx.strokeStyle = '#8a6a48'; ctx.lineWidth = Math.max(1, 0.035 * cam.s);
+  ctx.strokeRect(sx(wx0), sy(wy1), (wx1 - wx0) * cam.s, (wy1 - wy0) * cam.s);
+  ctx.beginPath(); ctx.moveTo(sx((wx0 + wx1) / 2), sy(wy1)); ctx.lineTo(sx((wx0 + wx1) / 2), sy(wy0)); ctx.stroke();
+  // 窓から差す光
+  const lg = ctx.createLinearGradient(sx(wx0), sy(wy1), sx(-0.6), sy(Hh.floor));
+  lg.addColorStop(0, 'rgba(255,244,214,0.35)'); lg.addColorStop(1, 'rgba(255,244,214,0)');
+  ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(sx(wx0), sy(wy1)); ctx.lineTo(sx(wx0), sy(wy0)); ctx.lineTo(sx(-0.2), sy(Hh.floor)); ctx.lineTo(sx(-1.8), sy(Hh.floor)); ctx.fill();
+  // 接写のときの背景のぼけ（障子越しの朝の光・鏡餅）
+  if (nearShot > 0.01) {
+    ctx.save(); ctx.globalAlpha = nearShot;
+    const bk = (x, y, r, c) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, c); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
+    const sg = ctx.createLinearGradient(0, 0, W, 0); sg.addColorStop(0, 'rgba(120,90,60,0.28)'); sg.addColorStop(0.55, 'rgba(255,250,235,0)'); sg.addColorStop(1, 'rgba(255,252,240,0.55)');
+    ctx.fillStyle = sg; ctx.fillRect(0, 0, W, sy(-0.07));
+    ctx.strokeStyle = 'rgba(150,120,90,0.12)'; ctx.lineWidth = W * 0.012;
+    for (let i = 0; i < 5; i++) { const x = W * (0.62 + i * 0.1); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, sy(-0.07)); ctx.stroke(); }
+    for (let i = 0; i < 4; i++) { const y = sy(-0.07) * (0.15 + i * 0.22); ctx.beginPath(); ctx.moveTo(W * 0.6, y); ctx.lineTo(W, y); ctx.stroke(); }
+    bk(W * 0.86, H * 0.2, W * 0.35, 'rgba(255,250,232,0.55)');
+    bk(W * 0.16, sy(-0.07) - W * 0.12, W * 0.2, 'rgba(255,255,250,0.55)');
+    bk(W * 0.16, sy(-0.07) - W * 0.25, W * 0.14, 'rgba(255,255,250,0.5)');
+    bk(W * 0.17, sy(-0.07) - W * 0.34, W * 0.07, 'rgba(232,132,28,0.55)');
+    bk(W * 0.5, H * 0.08, W * 0.18, 'rgba(255,240,210,0.25)');
+    ctx.restore();
+  }
+  // 床（フローリング）
+  rect(Hh.x0, Hh.floor - 0.04, Hh.x1, Hh.floor, '#9c7149');
+  rect(Hh.x0, Hh.floor - 0.25, Hh.x1, Hh.floor - 0.04, '#6c5a46');
+  // サイドボードと鏡餅
+  rect(-2.6, Hh.floor, -1.35, Hh.floor + 0.82, '#7a5534');
+  rect(-2.6, Hh.floor + 0.80, -1.35, Hh.floor + 0.84, '#5e3f25');
+  drawKagami(-1.97, Hh.floor + 0.84);
+  // 天井・2階の床
+  rect(Hh.x0, Hh.ceil1, Hh.x1, Hh.floor2, '#8d857a');
+  rect(Hh.x0, Hh.ceil1, Hh.x1, Hh.ceil1 + 0.03, '#c9bfae');
+  // 2階
+  rect(Hh.x0, Hh.floor2, Hh.x1, Hh.ceil2, '#efe6d3');
+  rect(-2.6, Hh.floor2 + 0.95, -1.2, Hh.floor2 + 2.05, '#a9cbe8');
+  ctx.strokeStyle = '#8a6a48'; ctx.strokeRect(sx(-2.6), sy(Hh.floor2 + 2.05), 1.4 * cam.s, 1.1 * cam.s);
+  rect(1.0, Hh.floor2, 3.4, Hh.floor2 + 0.06, '#cfc6a6'); // 畳の縁
+  rect(1.0, Hh.floor2 + 0.06, 3.4, Hh.floor2 + 0.35, 'rgba(250,250,250,0.85)'); // 布団
+  // 天井裏
+  rect(Hh.x0, Hh.ceil2, Hh.x1, Hh.eave, '#8d857a');
+  // 外壁
+  rect(Hh.x0 - 0.15, GROUND, Hh.x0, Hh.eave, '#d9cfbd');
+  rect(Hh.x1, GROUND, Hh.x1 + 0.15, Hh.eave, '#d9cfbd');
+  // 屋根（瓦）
+  ctx.fillStyle = '#4a4f58';
+  ctx.beginPath(); ctx.moveTo(sx(Hh.x0 - 0.7), sy(Hh.eave - 0.15)); ctx.lineTo(sx((Hh.x0 + Hh.x1) / 2), sy(Hh.ridge)); ctx.lineTo(sx(Hh.x1 + 0.7), sy(Hh.eave - 0.15));
+  ctx.lineTo(sx(Hh.x1 + 0.7), sy(Hh.eave - 0.35)); ctx.lineTo(sx((Hh.x0 + Hh.x1) / 2), sy(Hh.ridge - 0.3)); ctx.lineTo(sx(Hh.x0 - 0.7), sy(Hh.eave - 0.35)); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#7d6a55'; // 屋根裏（断面）
+  ctx.beginPath(); ctx.moveTo(sx(Hh.x0), sy(Hh.eave)); ctx.lineTo(sx((Hh.x0 + Hh.x1) / 2), sy(Hh.ridge - 0.3)); ctx.lineTo(sx(Hh.x1), sy(Hh.eave)); ctx.closePath();
+  ctx.globalAlpha = 0.85; ctx.fill(); ctx.globalAlpha = 1;
+  rect((Hh.x0 + Hh.x1) / 2 - 0.25, Hh.ridge - 0.1, (Hh.x0 + Hh.x1) / 2 + 0.25, Hh.ridge + 0.1, '#3c4048');
+  drawHoles();
+  drawBulge();
+  // 断面の暗いふち（家の外では少し見せる）
+  if (out > 0.01) { ctx.strokeStyle = `rgba(40,30,20,${0.5 * out})`; ctx.lineWidth = 1; ctx.strokeRect(sx(Hh.x0 - 0.15), sy(Hh.eave), (Hh.x1 - Hh.x0 + 0.3) * cam.s, (Hh.eave - GROUND) * cam.s); }
+}
+function drawKagami(x, y) {
+  // 三方
+  rect(x - 0.16, y, x + 0.16, y + 0.08, '#d9c39a');
+  rect(x - 0.18, y + 0.08, x + 0.18, y + 0.1, '#e3d0a8');
+  ctx.fillStyle = '#fbf8f0';
+  ctx.beginPath(); ctx.ellipse(sx(x), sy(y + 0.15), 0.13 * cam.s, 0.055 * cam.s, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(sx(x), sy(y + 0.225), 0.095 * cam.s, 0.045 * cam.s, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#e8841c'; ctx.beginPath(); ctx.arc(sx(x), sy(y + 0.3), 0.04 * cam.s, 0, 7); ctx.fill(); // だいだい
+  ctx.fillStyle = '#3d7a33'; ctx.beginPath(); ctx.ellipse(sx(x + 0.03), sy(y + 0.34), 0.035 * cam.s, 0.012 * cam.s, -0.4, 0, 7); ctx.fill();
+}
+
+// ===== 食卓とお雑煮 =====
+let near = 1; // 1=接写（卓上を見下ろす）, 0=横から
+function drawTable() {
+  const vh = viewH();
+  if (vh > 400) return;
+  near = 1 - smooth(0.45, 1.4, vh);
+  const top = -0.07;
+  // 天板（接写のときは奥へ伸びる面）
+  const back = top + 0.20 * near + 0.0;
+  const tg = ctx.createLinearGradient(0, sy(back), 0, sy(top - 0.03));
+  tg.addColorStop(0, '#b78a5c'); tg.addColorStop(1, '#8d6238');
+  ctx.fillStyle = tg; ctx.fillRect(sx(-0.75), sy(back), 1.75 * cam.s, (back - top) * cam.s + 1);
+  // 木目
+  if (near > 0.05) {
+    ctx.save(); ctx.globalAlpha = 0.18 * near; ctx.strokeStyle = '#5c3a1c'; ctx.lineWidth = 1;
+    for (let i = 0; i < 14; i++) {
+      const yy = lerp(back, top, i / 14);
+      ctx.beginPath(); ctx.moveTo(sx(-0.75), sy(yy));
+      for (let k = 0; k <= 20; k++) ctx.lineTo(sx(-0.75 + k * 0.0875), sy(yy + Math.sin(k * 0.7 + i) * 0.002));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  rect(-0.75, top - 0.03, 1.0, top, '#6f4a28');
+  rect(-0.68, HOUSE.floor, -0.62, top - 0.03, '#6f4a28');
+  rect(0.88, HOUSE.floor, 0.94, top - 0.03, '#6f4a28');
+  // 箸袋「寿」
+  if (cam.s * 0.1 > 10) {
+    const bx = 0.16, by = top + 0.05 * near + 0.003;
+    ctx.save(); ctx.translate(sx(bx), sy(by)); ctx.rotate(-0.12);
+    const w = 0.21 * cam.s, h = Math.max(3, 0.03 * cam.s * (0.4 + 0.6 * near));
+    ctx.fillStyle = '#fbf7ee'; ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.fillStyle = '#c4161c'; ctx.fillRect(-w / 2, -h / 2, w * 0.12, h); ctx.fillStyle = '#d4a53a'; ctx.fillRect(-w / 2 + w * 0.12, -h / 2, w * 0.02, h);
+    ctx.fillStyle = '#c4161c'; ctx.font = `${h * 0.75}px "Hiragino Mincho ProN","Yu Mincho",serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('寿', w * 0.1, 0);
+    ctx.restore();
+  }
+}
+
+// お椀（外黒内朱の漆器）
+const BOWL = { rx: 0.072, rim: 0.012, foot: -0.07, inner: 0.066 };
+function ellY(rx) { return rx * (0.12 + 0.26 * near); } // 見下ろし具合に応じた楕円の縦半径
+function drawBowlBack() {
+  const cx = sx(0), rimY = sy(BOWL.rim), rx = BOWL.rx * cam.s, ry = ellY(BOWL.rx) * cam.s;
+  const footY = sy(BOWL.foot);
+  // 影
+  ctx.fillStyle = 'rgba(40,20,5,0.28)';
+  ctx.beginPath(); ctx.ellipse(cx + rx * 0.08, footY + 1, rx * 0.82, Math.max(1, ry * 0.45), 0, 0, 7); ctx.fill();
+  // 外側の胴
+  ctx.beginPath();
+  ctx.moveTo(cx - rx, rimY);
+  ctx.bezierCurveTo(cx - rx, rimY + (footY - rimY) * 0.65, cx - rx * 0.6, footY - 2, cx - rx * 0.42, footY - (footY - rimY) * 0.05);
+  ctx.lineTo(cx - rx * 0.42, footY); ctx.lineTo(cx + rx * 0.42, footY); ctx.lineTo(cx + rx * 0.42, footY - (footY - rimY) * 0.05);
+  ctx.bezierCurveTo(cx + rx * 0.6, footY - 2, cx + rx, rimY + (footY - rimY) * 0.65, cx + rx, rimY);
+  ctx.ellipse(cx, rimY, rx, ry, 0, 0, Math.PI, false);
+  ctx.closePath();
+  const bg = ctx.createLinearGradient(cx - rx, 0, cx + rx, 0);
+  bg.addColorStop(0, '#0c0605'); bg.addColorStop(0.22, '#2a1714'); bg.addColorStop(0.3, '#6a5048'); bg.addColorStop(0.36, '#2a1714'); bg.addColorStop(0.78, '#170c0a'); bg.addColorStop(0.9, '#3a2622'); bg.addColorStop(1, '#0a0504');
+  ctx.fillStyle = bg; ctx.fill();
+  // 高台
+  ctx.fillStyle = '#100807'; ctx.fillRect(cx - rx * 0.42, footY - (footY - rimY) * 0.06, rx * 0.84, (footY - rimY) * 0.06);
+  // 内側（朱）
+  ctx.beginPath(); ctx.ellipse(cx, rimY, rx, ry, 0, 0, Math.PI * 2);
+  const ig = ctx.createRadialGradient(cx - rx * 0.2, rimY - ry * 0.3, rx * 0.1, cx, rimY, rx);
+  ig.addColorStop(0, '#b3302a'); ig.addColorStop(0.7, '#8c1d19'); ig.addColorStop(1, '#5e0f0c');
+  ctx.fillStyle = ig; ctx.fill();
+}
+function drawBroth(style) {
+  const cx = sx(0), y = sy(0), rx = BOWL.inner * cam.s, ry = ellY(BOWL.inner) * cam.s;
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(cx, y, rx, ry, 0, 0, 7); ctx.clip();
+  if (style === 'kansai') {
+    const g = ctx.createRadialGradient(cx - rx * 0.3, y - ry * 0.4, 1, cx, y, rx);
+    g.addColorStop(0, '#f6ecd2'); g.addColorStop(0.7, '#ead7b0'); g.addColorStop(1, '#cdb184');
+    ctx.fillStyle = g; ctx.fillRect(cx - rx, y - ry, rx * 2, ry * 2);
+  } else {
+    const g = ctx.createRadialGradient(cx - rx * 0.3, y - ry * 0.4, 1, cx, y, rx);
+    g.addColorStop(0, 'rgba(226,170,92,0.55)'); g.addColorStop(0.8, 'rgba(190,110,40,0.62)'); g.addColorStop(1, 'rgba(120,50,20,0.75)');
+    ctx.fillStyle = g; ctx.fillRect(cx - rx, y - ry, rx * 2, ry * 2);
+    // 油の玉（すまし汁の表面）
+    for (let i = 0; i < 14; i++) {
+      const u = (hash2(i, 1, 77) - 0.5) * 1.7, v = (hash2(i, 2, 77) - 0.5) * 1.7;
+      if (u * u + v * v > 0.8) continue;
+      ctx.strokeStyle = 'rgba(255,230,160,0.35)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(cx + u * rx, y + v * ry, (1 + hash2(i, 3, 77) * 3) * rx / 60, (1 + hash2(i, 3, 77) * 3) * ry / 60, 0, 0, 7); ctx.stroke();
+    }
+  }
+  drawIngredients(style, cx, y, rx, ry);
+  // 反射（窓の光）
+  const hg = ctx.createLinearGradient(cx + rx * 0.2, y - ry, cx + rx * 0.7, y);
+  hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(0.5, 'rgba(255,255,250,0.22)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(cx + rx * 0.45, y - ry * 0.35, rx * 0.28, ry * 0.22, -0.3, 0, 7); ctx.fill();
+  // 波紋
+  for (const rp of ripples) {
+    const k = rp.t / 0.9; if (k > 1 || k < 0) continue;
+    ctx.strokeStyle = `rgba(255,250,235,${0.5 * (1 - k)})`; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(sx(rp.x), y + (rp.v || 0) * ry, (0.004 + k * 0.025) * cam.s, ellY(0.004 + k * 0.025) * cam.s, 0, 0, 7); ctx.stroke();
+  }
+  ctx.restore();
+}
+function blob(x, y, rx, ry, rot, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), rot, 0, 7); ctx.fill(); }
+function drawIngredients(style, cx, y, rx, ry) {
+  const P = (u, v) => [cx + u * rx, y + v * ry];
+  if (style === 'kansai') {
+    // 頭芋・里芋
+    let [x, yy] = P(0.52, 0.05); blob(x, yy, rx * 0.22, ry * 0.3, 0.2, '#e9e1d0'); blob(x - rx * 0.05, yy - ry * 0.08, rx * 0.12, ry * 0.12, 0, 'rgba(255,255,255,0.5)');
+    // 大根（輪切り）
+    [x, yy] = P(-0.55, 0.25); blob(x, yy, rx * 0.22, ry * 0.26, 0, '#f4f0e4'); ctx.strokeStyle = 'rgba(200,190,160,0.6)'; ctx.beginPath(); ctx.ellipse(x, yy, rx * 0.18, ry * 0.2, 0, 0, 7); ctx.stroke();
+    // 金時人参（輪切り）
+    [x, yy] = P(0.4, -0.48); blob(x, yy, rx * 0.14, ry * 0.18, 0, '#c8321c'); blob(x, yy, rx * 0.06, ry * 0.07, 0, '#df5a33');
+    // 花かつお
+    for (let i = 0; i < 16; i++) {
+      [x, yy] = P(-0.32 + (hash2(i, 1, 9) - 0.5) * 0.35, -0.45 + (hash2(i, 2, 9) - 0.5) * 0.3);
+      blob(x, yy, rx * 0.045, ry * 0.03, hash2(i, 3, 9) * 3, hash2(i, 4, 9) > 0.5 ? '#d9a08a' : '#c98a73');
+    }
+  } else {
+    // 鶏肉
+    let [x, yy] = P(-0.58, 0.15); blob(x, yy, rx * 0.16, ry * 0.2, 0.4, '#e8d6b6'); blob(x + rx * 0.03, yy + ry * 0.02, rx * 0.1, ry * 0.12, 0.3, '#d9c19a');
+    [x, yy] = P(0.55, -0.32); blob(x, yy, rx * 0.15, ry * 0.18, -0.3, '#e8d6b6');
+    // 小松菜
+    [x, yy] = P(-0.35, -0.5);
+    for (let i = 0; i < 4; i++) blob(x + i * rx * 0.05, yy + (i % 2) * ry * 0.05, rx * 0.16, ry * 0.12, -0.5 + i * 0.3, i % 2 ? '#3f7a2c' : '#2f6623');
+    // かまぼこ（紅白）
+    for (let i = 0; i < 2; i++) {
+      [x, yy] = P(0.5 + i * 0.12, 0.25 + i * 0.06);
+      ctx.fillStyle = '#d9466a'; ctx.beginPath(); ctx.ellipse(x, yy, rx * 0.16, ry * 0.13, 0.2, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#fbf6f2'; ctx.beginPath(); ctx.ellipse(x, yy + 1, rx * 0.14, ry * 0.1, 0.2, Math.PI, 0); ctx.fill();
+    }
+    // 人参（ねじ梅）
+    [x, yy] = P(-0.62, -0.12);
+    for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; blob(x + Math.cos(a) * rx * 0.05, yy + Math.sin(a) * ry * 0.05, rx * 0.05, ry * 0.05, 0, '#e0632a'); }
+    // 三つ葉（結び）
+    [x, yy] = P(0.12, -0.62);
+    ctx.strokeStyle = '#6fa548'; ctx.lineWidth = Math.max(1, rx * 0.025);
+    ctx.beginPath(); ctx.moveTo(x - rx * 0.2, yy + ry * 0.05); ctx.quadraticCurveTo(x, yy - ry * 0.15, x + rx * 0.15, yy); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x, yy - ry * 0.02, rx * 0.04, ry * 0.05, 0, 0, 7); ctx.stroke();
+    for (let k = 0; k < 3; k++) blob(x + rx * 0.18 + k * rx * 0.03, yy - ry * 0.05 + (k - 1) * ry * 0.06, rx * 0.04, ry * 0.035, k - 1, '#5c9a38');
+    // 柚子皮
+    [x, yy] = P(-0.1, 0.55); blob(x, yy, rx * 0.06, ry * 0.03, 0.5, '#f2c12e');
+  }
+}
+// 椀の中の餅本体
+function drawMochiBody(style, pull) {
+  const cx = sx(0), y = sy(0.004), w = 0.026 * cam.s;
+  const ry = ellY(0.026) * cam.s;
+  if (style === 'kansai') {
+    blob(cx, y, w * 1.0, ry * 1.0, 0, '#f6f1e4');
+    blob(cx - w * 0.3, y - ry * 0.35, w * 0.35, ry * 0.25, -0.3, 'rgba(255,255,255,0.65)');
+  } else {
+    // 焼いた角餅（ぷくっと膨らんだ焼き目）
+    ctx.save(); ctx.translate(cx, y);
+    const hw = w * 1.05, hh = ry * 0.95;
+    ctx.beginPath();
+    ctx.moveTo(-hw + 3, -hh); ctx.lineTo(hw - 3, -hh); ctx.quadraticCurveTo(hw, -hh, hw, -hh + 3);
+    ctx.lineTo(hw, hh - 3); ctx.quadraticCurveTo(hw, hh, hw - 3, hh); ctx.lineTo(-hw + 3, hh); ctx.quadraticCurveTo(-hw, hh, -hw, hh - 3); ctx.lineTo(-hw, -hh + 3); ctx.quadraticCurveTo(-hw, -hh, -hw + 3, -hh);
+    ctx.fillStyle = '#f3ead6'; ctx.fill();
+    ctx.clip();
+    for (let i = 0; i < 9; i++) blob((hash2(i, 1, 3) - 0.5) * hw * 1.6, (hash2(i, 2, 3) - 0.5) * hh * 1.6, hw * 0.25 * (0.5 + hash2(i, 3, 3)), hh * 0.22, hash2(i, 4, 3), `rgba(176,112,48,${0.25 + hash2(i, 5, 3) * 0.35})`);
+    blob(-hw * 0.35, -hh * 0.4, hw * 0.4, hh * 0.25, -0.2, 'rgba(255,255,255,0.4)');
+    ctx.restore();
+  }
+}
+// 祝い箸（両細・柳）
+function drawChopsticks(tx, ty, open, which) {
+  const len = 0.24 * cam.s;
+  if (len < 6) {
+    ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(tx, ty, 2.2, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(tx, ty, 6 + Math.sin(now / 200) * 1.5, 0, 7); ctx.stroke();
+    return;
+  }
+  const thick = 0.0075 * cam.s;
+  for (let k = 0; k < 2; k++) {
+    if (which !== undefined && which !== k) continue;
+    const ang = -Math.PI / 2 + 0.62 + (k ? 0.07 + open : -0.02);
+    // 奥の箸は少し上、手前の箸は餅に食い込む（先端は塊の中に隠れる）
+    const t0 = which === 1 ? 0.045 : 0;
+    const ox0 = tx + (k ? 1 : -1) * thick * 0.35, oy0 = ty + (k ? 0 : -thick * 0.3);
+    const ox = ox0 + Math.cos(ang) * len * t0, oy = oy0 + Math.sin(ang) * len * t0;
+    const ex = ox0 + Math.cos(ang) * len, ey = oy0 + Math.sin(ang) * len;
+    const nx = -Math.sin(ang), ny = Math.cos(ang);
+    ctx.beginPath();
+    const pts = 12;
+    const side = [];
+    for (let i = 0; i <= pts; i++) {
+      const t = t0 + (1 - t0) * i / pts; const w = thick * (0.22 + 0.78 * Math.sin(Math.PI * t) ** 0.6) / 2;
+      side.push([ox0 + (ex - ox0) * t, oy0 + (ey - oy0) * t, w]);
+    }
+    side.forEach((p, i) => i ? ctx.lineTo(p[0] + nx * p[2], p[1] + ny * p[2]) : ctx.moveTo(p[0] + nx * p[2], p[1] + ny * p[2]));
+    for (let i = side.length - 1; i >= 0; i--) { const p = side[i]; ctx.lineTo(p[0] - nx * p[2], p[1] - ny * p[2]); }
+    const g = ctx.createLinearGradient(ox + nx * thick, oy + ny * thick, ox - nx * thick, oy - ny * thick);
+    g.addColorStop(0, '#fff9ea'); g.addColorStop(0.5, '#efe1c2'); g.addColorStop(1, '#c9b48a');
+    ctx.fillStyle = g; ctx.fill();
+  }
+}
+
+'use strict';
+// ===== 近景の餅：重さと粘りのある「ひも」として解く =====
+// 箸は右上から入り、餅の右端をつまむ。残りは椀の中に沈んだまま。
+// ・引いている間はぴんと張り、離すと粘りで緩んで弓なりにたわむ（応力緩和）
+// ・持ち上がった部分は体積一定で細くなり、途中に一番細い「くびれ」ができる
+// ・切れると、上は箸の塊へ縮み、下は自重で椀へ落ちて波紋が立つ
+const NEAR_MAX = 2.5;             // これより長いと遠景用の描き方に切り替える（m）
+const ATTACH = [0.013, 0.004];    // 餅の右端（つまむ位置）
+const CH = { n: 30, x: null, y: null, px: null, py: null, init: false, slack: 0.03, brk: -1, rLow: 0, rUp: 0, splashed: false, side: -1 };
+
+function tipWorldX() { return ATTACH[0] + 0.007 * (1 - smooth(0.04, 0.5, G.L)) + G.tipDX / cam.s; }
+function nearActive() { return G.L < NEAR_MAX || (G.snap && CH.brk >= 0); }
+
+function initChain() {
+  const n = CH.n;
+  CH.x = new Float64Array(n + 1); CH.y = new Float64Array(n + 1); CH.px = new Float64Array(n + 1); CH.py = new Float64Array(n + 1);
+  const tx = tipWorldX(), ty = Math.max(G.L, 0.004);
+  for (let i = 0; i <= n; i++) {
+    const u = i / n;
+    CH.x[i] = CH.px[i] = lerp(ATTACH[0], tx, u); CH.y[i] = CH.py[i] = lerp(ATTACH[1], ty, u);
+  }
+  CH.init = true; CH.brk = -1; CH.splashed = false; CH.side = Math.random() < 0.5 ? -1 : 1;
+}
+
+function updateChain(dt) {
+  if (!nearActive()) { CH.init = false; return; }
+  if (G.state === 'title' || G.state === 'intro') { CH.init = false; return; }
+  if (!CH.init) initChain();
+  const n = CH.n, tx = tipWorldX(), ty = Math.max(G.L, 0.004);
+  const chord = Math.hypot(tx - ATTACH[0], ty - ATTACH[1]);
+  // 引いている間は張り、離すと緩む（餅の応力緩和）
+  const pulling = G.dragging && G.state === 'play' && G.vUp > 0.05;
+  const target = pulling ? -0.004 : G.state === 'ready' || G.state === 'grab' ? 0.03 : 0.075;
+  CH.slack += (target - CH.slack) * (1 - Math.exp(-dt / (pulling ? 0.06 : 0.35)));
+  let r = chord * (1 + CH.slack) / n;
+  const broken = CH.brk >= 0;
+  if (broken) {
+    // 餅はゴムのようには戻らない：少し縮んで、あとは重さで垂れる
+    CH.rLow = Math.max(CH.r0 * 0.55, CH.rLow * Math.exp(-dt / 0.6));
+    CH.rUp = Math.max(CH.r0 * 0.4, CH.rUp * Math.exp(-dt / 0.35));
+  }
+  const sub = 3, h = Math.min(dt, 0.033) / sub;
+  const damp = 0.955, g = 9.8 * h * h;
+  for (let s = 0; s < sub; s++) {
+    for (let i = 1; i < n; i++) {
+      const vx = (CH.x[i] - CH.px[i]) * damp, vy = (CH.y[i] - CH.py[i]) * damp;
+      CH.px[i] = CH.x[i]; CH.py[i] = CH.y[i];
+      CH.x[i] += vx; CH.y[i] += vy - g;
+      // 緩んだときに片側へ弓なりになるきっかけ
+      if (!pulling && !broken) CH.x[i] += CH.side * 0.02 * Math.sin(Math.PI * i / n) * h * h * (CH.slack > 0.02 ? 1 : 0);
+    }
+    for (let it = 0; it < 14; it++) {
+      CH.x[0] = ATTACH[0]; CH.y[0] = ATTACH[1];
+      CH.x[n] = tx; CH.y[n] = ty;
+      for (let i = 0; i < n; i++) {
+        if (broken && i === CH.brk) continue;
+        const rr = broken ? (i < CH.brk ? CH.rLow : CH.rUp) : r;
+        const dx = CH.x[i + 1] - CH.x[i], dy = CH.y[i + 1] - CH.y[i], d = Math.hypot(dx, dy) || 1e-9;
+        const over = d - rr;
+        if (over <= 0) continue;          // 伸びには抵抗、縮みには抵抗しない（ひも）
+        const k = over / d * 0.5;
+        const wa = i === 0 ? 0 : 1, wb = i + 1 === n ? 0 : 1, sw = wa + wb || 1;
+        CH.x[i] += dx * k * 2 * wa / sw; CH.y[i] += dy * k * 2 * wa / sw;
+        CH.x[i + 1] -= dx * k * 2 * wb / sw; CH.y[i + 1] -= dy * k * 2 * wb / sw;
+      }
+      // 曲げにくさ（餅はひもより少し腰がある）
+      for (let i = 1; i < n - 1; i++) {
+        if (broken && (i === CH.brk || i + 1 === CH.brk || i - 1 === CH.brk)) continue;
+        const dx = CH.x[i + 1] - CH.x[i - 1], dy = CH.y[i + 1] - CH.y[i - 1], d = Math.hypot(dx, dy) || 1e-9;
+        const rr = (broken ? (i < CH.brk ? CH.rLow : CH.rUp) : r) * 1.55;
+        if (d < rr) {
+          const mx = (CH.x[i + 1] + CH.x[i - 1]) / 2, my = (CH.y[i + 1] + CH.y[i - 1]) / 2;
+          const push = (rr - d) / d * 0.12;
+          if (i - 1 > 0) { CH.x[i - 1] -= dx * push; CH.y[i - 1] -= dy * push; }
+          if (i + 1 < n) { CH.x[i + 1] += dx * push; CH.y[i + 1] += dy * push; }
+          CH.x[i] += (CH.x[i] - mx) * 0.02; CH.y[i] += (CH.y[i] - my) * 0.02;
+        }
+      }
+      // だしの面より下には沈まない（椀の中の餅の上に重なる）
+      for (let i = 1; i < n; i++) {
+        if (CH.y[i] < 0.002) { CH.y[i] = 0.002; CH.px[i] = lerp(CH.px[i], CH.x[i], 0.5); }
+        if (CH.y[i] < 0.01) CH.x[i] = clamp(CH.x[i], -0.055, 0.055); // 椀の内側に収まる
+      }
+    }
+  }
+  // 落ちた下側がだしに触れたら波紋
+  if (broken && !CH.splashed && CH.y[CH.brk] < 0.006) {
+    CH.splashed = true;
+    for (let k = 0; k < 3; k++) ripples.push({ x: CH.x[CH.brk] + (k - 1) * 0.004, t: -k * 0.12 });
+    Snd.drip(); setTimeout(() => Snd.drip(), 90);
+    for (let k = 0; k < 4; k++) drips.push({ x: CH.x[CH.brk] + (Math.random() - 0.5) * 0.01, y: 0.012, vy: 0.4 + Math.random() * 0.3, r: 0.0012 });
+  }
+}
+function breakChain() {
+  if (!CH.init) return;
+  CH.brk = clamp(Math.round(G.neck * CH.n), 3, CH.n - 3);
+  const tx = tipWorldX(), ty = Math.max(G.L, 0.004);
+  const chord = Math.hypot(tx - ATTACH[0], ty - ATTACH[1]);
+  CH.rLow = CH.rUp = CH.r0 = chord / CH.n;
+  // 切れた瞬間、上側は少し跳ね上がる
+  for (let i = CH.brk + 1; i < CH.n; i++) CH.py[i] = CH.y[i] - 0.004 * (1 - (i - CH.brk) / (CH.n - CH.brk));
+}
+
+// 太さ（実寸 m）：持ち上がった部分は体積一定で細くなる。根元は本体からの裾、先は箸の塊
+function strandWidth() { return Math.min(0.02, diameter(G.L) * 0.62); }
+function widthAt(u, Lr) {
+  const ws = strandWidth();
+  const a = u * Lr, top = (1 - u) * Lr;
+  const tension = G.dragging ? 1 : 0.4;
+  let w = ws * (1 + 0.12 * Math.sin(u * 9 + 1.3) + 0.06 * Math.sin(u * 23));      // 平たい帯のねじれ
+  w += ws * 0.6 * Math.exp(-a / 0.012);                                            // 根元はやや太い
+  w += ws * 0.5 * Math.exp(-top / 0.006);                                          // 箸の塊へつながる太り
+  const danger = smooth(TUNE.WARN, 1, G.stress);
+  const neck = Math.exp(-Math.pow((u - G.neck) / 0.09, 2));
+  w *= 1 - neck * (0.12 + 0.55 * danger) * smooth(0.04, 0.25, G.L);
+  return w;
+}
+
+const MOCHI_COL = { kanto: [248, 243, 231], kansai: [251, 248, 241] };
+const BROTH_COL = { kanto: [214, 150, 70], kansai: [228, 205, 160] };
+
+// 帯を、横方向の帯（f=-1..1）に分けて塗る：円柱の陰影・濡れたつや・縁の光
+function bandPoly(P, N, W, f0, f1) {
+  ctx.beginPath();
+  for (let i = 0; i < P.length; i++) { const w = W[i] / 2; const x = P[i][0] + N[i][0] * w * f0, y = P[i][1] + N[i][1] * w * f0; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  for (let i = P.length - 1; i >= 0; i--) { const w = W[i] / 2; ctx.lineTo(P[i][0] + N[i][0] * w * f1, P[i][1] + N[i][1] * w * f1); }
+  ctx.closePath();
+}
+function drawStrandPiece(P, W, opts) {
+  const n = P.length; if (n < 2) return;
+  const N = [];
+  for (let i = 0; i < n; i++) {
+    const a = P[Math.max(0, i - 1)], c = P[Math.min(n - 1, i + 1)];
+    let tx = c[0] - a[0], ty = c[1] - a[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
+    N.push([ty, -tx]); // 右手側（光の来る側）が +f
+  }
+  // 法線が画面右を向くようにそろえる
+  const flip = N[n >> 1][0] < 0 ? -1 : 1;
+  for (const v of N) { v[0] *= flip; v[1] *= flip; }
+  const col = MOCHI_COL[G.style] || MOCHI_COL.kanto, bc = BROTH_COL[G.style] || BROTH_COL.kanto;
+  const thinPx = W[n >> 1];
+  const alpha = thinPx < 3 ? 0.9 : 1;
+  // 地の色
+  bandPoly(P, N, W, -1, 1);
+  ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${alpha})`; ctx.fill();
+  if (thinPx >= 2.5) {
+    // 影側
+    bandPoly(P, N, W, -1, -0.25); ctx.fillStyle = 'rgba(150,128,96,0.20)'; ctx.fill();
+    bandPoly(P, N, W, -1, -0.7); ctx.fillStyle = 'rgba(120,100,70,0.16)'; ctx.fill();
+    // だしの膜（下ほど濃い）
+    const b = P[0], t = P[Math.min(n - 1, Math.round(n * (opts.coat || 0.45)))];
+    const gg = ctx.createLinearGradient(b[0], b[1], t[0], t[1]);
+    gg.addColorStop(0, `rgba(${bc[0]},${bc[1]},${bc[2]},${G.style === 'kansai' ? 0.5 : 0.32})`); gg.addColorStop(1, `rgba(${bc[0]},${bc[1]},${bc[2]},0)`);
+    bandPoly(P, N, W, -1, 1); ctx.fillStyle = gg; ctx.fill();
+    // 濡れたつや（窓の光）
+    bandPoly(P, N, W, 0.12, 0.55); ctx.fillStyle = 'rgba(255,255,255,0.38)'; ctx.fill();
+    bandPoly(P, N, W, 0.26, 0.4); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill();
+    bandPoly(P, N, W, 0.86, 1); ctx.fillStyle = 'rgba(255,250,238,0.35)'; ctx.fill();
+  }
+  // 伸ばした餅の縦すじ
+  if (thinPx > 9) {
+    ctx.lineWidth = Math.max(0.6, thinPx * 0.025); ctx.strokeStyle = 'rgba(140,120,90,0.13)';
+    for (const f of [-0.62, -0.3, 0.05, 0.68]) {
+      ctx.beginPath();
+      for (let i = 1; i < n - 1; i++) { const w = W[i] / 2 * (f + 0.06 * Math.sin(i * 0.9 + f * 7)); const x = P[i][0] + N[i][0] * w, y = P[i][1] + N[i][1] * w; i > 1 ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
+  }
+  // だしの小さな粒
+  if (thinPx > 6 && opts.beads) {
+    for (let k = 0; k < 3; k++) {
+      const i = 1 + Math.floor(hash2(k, 3, 8) * (n * 0.35)), f = -0.85;
+      const x = P[i][0] + N[i][0] * W[i] / 2 * f, y = P[i][1] + N[i][1] * W[i] / 2 * f, r = Math.max(0.8, thinPx * 0.07);
+      ctx.fillStyle = `rgba(${bc[0]},${bc[1]},${bc[2]},0.45)`; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(x + r * 0.3, y - r * 0.3, r * 0.35, 0, 7); ctx.fill();
+    }
+  }
+  // くびれが白く伸びきる（切れる前ぶれ）
+  const danger = smooth(TUNE.WARN, 1, G.stress);
+  if (danger > 0.05 && opts.neck) {
+    const i = Math.round(G.neck * (n - 1));
+    const p = P[clamp(i, 0, n - 1)];
+    const r = Math.max(4, W[clamp(i, 0, n - 1)] * 2.2);
+    const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+    g.addColorStop(0, `rgba(255,255,255,${0.55 * danger})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2);
+  }
+}
+// 箸の先で、二本の箸にはさまれてふくらむ餅の塊（箸の先は餅に沈んでいる）
+function drawLump(x, y, size) {
+  const col = MOCHI_COL[G.style] || MOCHI_COL.kanto, bc = BROTH_COL[G.style] || BROTH_COL.kanto;
+  const rx = size * 0.56, ry = size * 0.4;
+  const cx = x - size * 0.06, cy = y + size * 0.14;
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.42);
+  // やわらかい枕形：下側が重さで少し垂れる
+  ctx.beginPath();
+  ctx.moveTo(-rx, -ry * 0.1);
+  ctx.bezierCurveTo(-rx * 0.95, -ry * 0.95, rx * 0.8, -ry * 1.05, rx, -ry * 0.15);
+  ctx.bezierCurveTo(rx * 1.08, ry * 0.6, rx * 0.25, ry * 1.25, -rx * 0.15, ry * 1.05);
+  ctx.bezierCurveTo(-rx * 0.7, ry * 0.9, -rx * 1.04, ry * 0.5, -rx, -ry * 0.1);
+  ctx.closePath();
+  const g = ctx.createRadialGradient(rx * 0.25, -ry * 0.45, size * 0.04, 0, ry * 0.1, size * 0.68);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, `rgb(${col[0]},${col[1]},${col[2]})`); g.addColorStop(1, 'rgb(200,186,160)');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.save(); ctx.clip();
+  // 下側にだしの膜
+  const gb = ctx.createLinearGradient(0, -ry, 0, ry * 1.1);
+  gb.addColorStop(0.5, `rgba(${bc[0]},${bc[1]},${bc[2]},0)`); gb.addColorStop(1, `rgba(${bc[0]},${bc[1]},${bc[2]},${G.style === 'kansai' ? 0.45 : 0.3})`);
+  ctx.fillStyle = gb; ctx.fillRect(-rx * 1.2, -ry * 1.2, rx * 2.4, ry * 2.6);
+  if (G.style !== 'kansai') { // 焼いた角餅の皮（ところどころ焼き色）
+    for (let k = 0; k < 5; k++) blob((hash2(k, 1, 12) - 0.5) * rx * 1.5, (hash2(k, 2, 12) - 0.6) * ry * 1.2, rx * 0.16, ry * 0.08, hash2(k, 3, 12) * 3, `rgba(168,104,44,${0.18 + hash2(k, 4, 12) * 0.22})`);
+  }
+  // 箸が食い込むくぼみ
+  const cg = ctx.createRadialGradient(rx * 0.35, -ry * 0.75, 0, rx * 0.35, -ry * 0.75, size * 0.22);
+  cg.addColorStop(0, 'rgba(140,118,86,0.28)'); cg.addColorStop(1, 'rgba(140,118,86,0)');
+  ctx.fillStyle = cg; ctx.fillRect(-rx, -ry * 1.5, rx * 2.4, ry * 2);
+  ctx.restore();
+  ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.beginPath(); ctx.ellipse(cx + rx * 0.3, cy - ry * 0.45, rx * 0.2, ry * 0.12, -0.42, 0, 7); ctx.fill();
+}
+// 椀の中の餅が、つままれた端から引き上げられてできる「すそ」
+function drawTent(P, Wd, topIdx) {
+  const col = MOCHI_COL[G.style] || MOCHI_COL.kanto, bc = BROTH_COL[G.style] || BROTH_COL.kanto;
+  const bx = sx(ATTACH[0] - 0.004), by = sy(0.001);
+  const bw = 0.017 * cam.s, bh = ellY(0.017) * cam.s;
+  const top = P[topIdx], tw = Wd[topIdx] / 2;
+  const h = by - top[1];
+  ctx.beginPath();
+  ctx.moveTo(bx - bw, by);
+  ctx.bezierCurveTo(bx - bw * 0.35, by - h * 0.05, top[0] - tw * 1.1, top[1] + h * 0.45, top[0] - tw, top[1]);
+  ctx.lineTo(top[0] + tw, top[1]);
+  ctx.bezierCurveTo(top[0] + tw * 1.1, top[1] + h * 0.45, bx + bw * 0.35, by - h * 0.05, bx + bw, by);
+  ctx.ellipse(bx, by, bw, bh, 0, 0, Math.PI, false);
+  ctx.closePath();
+  const g = ctx.createLinearGradient(bx - bw, 0, bx + bw, 0);
+  g.addColorStop(0, 'rgb(212,198,172)'); g.addColorStop(0.45, `rgb(${col[0]},${col[1]},${col[2]})`); g.addColorStop(0.7, '#ffffff'); g.addColorStop(1, `rgb(${col[0] - 10},${col[1] - 10},${col[2] - 12})`);
+  ctx.fillStyle = g; ctx.fill();
+  const gv = ctx.createLinearGradient(0, by, 0, top[1]);
+  gv.addColorStop(0, `rgba(${bc[0]},${bc[1]},${bc[2]},${G.style === 'kansai' ? 0.55 : 0.4})`); gv.addColorStop(1, `rgba(${bc[0]},${bc[1]},${bc[2]},0)`);
+  ctx.fillStyle = gv; ctx.fill();
+  // つや
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = Math.max(1, tw * 0.25);
+  ctx.beginPath(); ctx.moveTo(top[0] + tw * 0.45, top[1]); ctx.quadraticCurveTo(top[0] + tw * 0.6, top[1] + h * 0.6, bx + bw * 0.45, by - bh * 0.4); ctx.stroke();
+  // だしの面との境目（盛り上がった水の縁）
+  ctx.strokeStyle = 'rgba(255,240,215,0.35)'; ctx.lineWidth = Math.max(1, 0.0012 * cam.s);
+  ctx.beginPath(); ctx.ellipse(bx, by, bw * 1.04, bh * 1.1, 0, 0.1, Math.PI - 0.1); ctx.stroke();
+}
+// 近景の描画本体
+function drawNearMochi() {
+  if (!CH.init) return false;
+  const n = CH.n, s = cam.s;
+  const tx = tipWorldX(), ty = Math.max(G.L, 0.004);
+  const chordW = Math.hypot(tx - ATTACH[0], ty - ATTACH[1]);
+  const Lr = chordW * (1 + Math.max(0, CH.slack));
+  const P = [], Wd = [];
+  for (let i = 0; i <= n; i++) {
+    P.push([sx(CH.x[i]), sy(CH.y[i])]);
+    Wd.push(Math.max(1.3, widthAt(i / n, Lr) * s));
+  }
+  const tip = [sx(tx), sy(ty)];
+  const lumpSize = Math.max(strandWidth() * 1.6, 0.024 - 0.008 * smooth(0.03, 0.5, G.L)) * s;
+  const showSticks = 0.24 * s >= 6;
+  if (showSticks) drawChopsticks(tip[0], tip[1], 0, 0);
+  if (CH.brk >= 0) {
+    const k = CH.brk;
+    // 下側（落ちて縮む）。切れ口は細い糸になる
+    const PL = P.slice(0, k + 1), WL = Wd.slice(0, k + 1).map((w, i, a) => w * (1 - 0.75 * smooth(0.5, 1, i / (a.length - 1))));
+    drawStrandPiece(PL, WL, { coat: 0.6, beads: true });
+    const PU = P.slice(k + 1), WU = Wd.slice(k + 1).map((w, i, a) => w * (0.3 + 0.7 * smooth(0, 0.6, i / Math.max(1, a.length - 1))));
+    drawStrandPiece(PU, WU, { coat: 0 });
+  } else {
+    // すその高さ（実寸）に当たる点から上を帯で描く
+    const tentH = Math.min(0.016, 0.45 * G.L);
+    let ti = 1; while (ti < n - 2 && CH.y[ti] < tentH) ti++;
+    if (0.017 * cam.s > 4) {
+      drawStrandPiece(P.slice(ti - 1), Wd.slice(ti - 1), { coat: 0.35, beads: true, neck: true });
+      drawTent(P, Wd, ti);
+    } else drawStrandPiece(P, Wd, { coat: 0.45, beads: true, neck: true });
+  }
+  if (lumpSize > 3) drawLump(tip[0], tip[1], lumpSize);
+  if (showSticks) drawChopsticks(tip[0], tip[1], 0, 1);
+  else { ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(tip[0], tip[1], 2.2, 0, 7); ctx.fill(); }
+  return true;
+}
+
+'use strict';
+// ===== 天井・屋根を突き破る演出 =====
+// 箸の先が板に当たる → 板がたわむ（一瞬こらえる）→ 割れて破片と粉じんが飛ぶ
+// 穴はそのまま残り、破片は床や食卓に落ちて積もる。
+function roofUnderAt(x) {
+  const Hh = HOUSE, c = (Hh.x0 + Hh.x1) / 2, half = c - (Hh.x0 - 0.7);
+  const top = Hh.ridge - Math.abs(x - c) / half * (Hh.ridge - (Hh.eave - 0.15));
+  return top - 0.3;
+}
+const BREAKS = [
+  { key: 'ceil1', y0: () => HOUSE.ceil1, y1: () => HOUSE.floor2, mats: ['board', 'board', 'joist', 'floor', 'dust'], hole: 0.32, power: 1 },
+  { key: 'ceil2', y0: () => HOUSE.ceil2, y1: () => HOUSE.eave, mats: ['board', 'board', 'joist', 'fluff', 'fluff'], hole: 0.36, power: 1.1 },
+  { key: 'roof', y0: () => roofUnderAt(0.02), y1: () => roofUnderAt(0.02) + 0.3, mats: ['tile', 'tile', 'tile', 'sheath', 'joist'], hole: 0.55, power: 1.5 },
+];
+const BK = { holes: [], debris: [], dust: [], hold: null, shake: 0, flash: 0, slow: 0, done: {} };
+
+function resetBreakage() { BK.holes.length = BK.debris.length = BK.dust.length = 0; BK.hold = null; BK.shake = BK.flash = BK.slow = 0; BK.done = {}; cam.shx = cam.shy = 0; }
+
+// 入力から呼ぶ：板に当たっている間は伸びがほとんど進まない（こらえる）
+function breakResist(dL) {
+  if (BK.hold) return dL * 0.12;
+  for (const b of BREAKS) {
+    if (BK.done[b.key]) continue;
+    const y0 = b.y0();
+    if (G.L < y0 && G.L + dL >= y0) {
+      BK.hold = { b, t: 0, x: tipWorldX() };
+      Snd.thud && Snd.thud(b.power);
+      return y0 - G.L - 0.001;
+    }
+  }
+  return dL;
+}
+
+function updateBreakage(dt) {
+  if (BK.hold) {
+    BK.hold.t += dt;
+    G.stress = Math.min(0.9, G.stress + dt * 0.9);      // 一瞬ぐっと負担がかかる
+    if (BK.hold.t > 0.13) burst(BK.hold.b, BK.hold.x);
+  }
+  BK.shake *= Math.exp(-dt / 0.18);
+  BK.flash = Math.max(0, BK.flash - dt * 5);
+  BK.slow = Math.max(0, BK.slow - dt);
+  const a = BK.shake;
+  cam.shx = a > 0.3 ? (Math.random() - 0.5) * 2 * a : 0;
+  cam.shy = a > 0.3 ? (Math.random() - 0.5) * 2 * a : 0;
+  // 破片
+  const g = 9.8;
+  for (const p of BK.debris) {
+    if (p.rest) continue;
+    p.vy -= g * dt * (p.mat === 'fluff' || p.mat === 'dust' ? 0.25 : 1);
+    if (p.mat === 'fluff') { p.vx *= Math.exp(-dt * 2); p.vy *= Math.exp(-dt * 1.5); }
+    const ny = p.y + p.vy * dt;
+    p.x += p.vx * dt; p.rot += p.vr * dt;
+    const floor = surfaceBelow(p.x, p.y);
+    if (ny <= floor && p.vy < 0) {
+      p.y = floor;
+      if (floor === 0 && !p.splashed) { p.splashed = true; ripples.push({ x: p.x, t: 0 }); Snd.drip(); } // お雑煮に落ちた
+      if (Math.abs(p.vy) < 1.2 || p.mat === 'fluff') { p.rest = true; p.vy = 0; p.vr = 0; }
+      else { p.vy *= -0.28; p.vx *= 0.5; p.vr *= 0.5; if (p.mat === 'tile' && Math.random() < 0.5) Snd.clatter && Snd.clatter(0.3); }
+    } else p.y = ny;
+  }
+  for (let i = BK.dust.length - 1; i >= 0; i--) {
+    const d = BK.dust[i]; d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vx *= Math.exp(-dt * 1.5); d.vy *= Math.exp(-dt * 1.2); d.r += d.vr * dt;
+    if (d.t > d.life) BK.dust.splice(i, 1);
+  }
+  if (BK.debris.length > 220) BK.debris.splice(0, BK.debris.length - 220);
+}
+
+// 破片が止まる面（穴の空いた所はすり抜ける）
+function surfaceBelow(x, y) {
+  const Hh = HOUSE;
+  const inHole = (key) => BK.holes.some(h => h.key === key && Math.abs(x - h.x) < h.w * 0.45);
+  const cands = [GROUND];
+  if (x > Hh.x0 && x < Hh.x1) cands.push(Hh.floor);
+  if (x > -0.75 && x < 1.0) cands.push(-0.07);                  // 食卓
+  if (Math.abs(x) < 0.066) cands.push(0.0);                      // お椀の中（だし）
+  if (x > Hh.x0 && x < Hh.x1 && !inHole('ceil1')) cands.push(Hh.floor2);
+  if (x > Hh.x0 && x < Hh.x1 && !inHole('ceil2')) cands.push(Hh.eave);
+  if (x > Hh.x0 - 0.7 && x < Hh.x1 + 0.7 && !inHole('roof')) cands.push(roofUnderAt(x) + 0.3);
+  let best = GROUND;
+  for (const c of cands) if (c <= y + 1e-6 && c > best) best = c;
+  return best;
+}
+
+function burst(b, x) {
+  BK.hold = null; BK.done[b.key] = true;
+  const y0 = b.y0(), y1 = b.y1();
+  BK.holes.push({ key: b.key, x, w: b.hole, y0, y1, seed: Math.random() * 1000 });
+  BK.shake = 9 * b.power; BK.flash = 0.35; BK.slow = 0.16;
+  G.stress = Math.min(0.85, G.stress);
+  Snd.crash && Snd.crash(b.key === 'roof' ? 'roof' : 'ceil', b.power);
+  if (navigator.vibrate) navigator.vibrate([35, 25, 60]);
+  // 餅のひもが揺れる
+  const A = (Math.random() < 0.5 ? -1 : 1) * 260;
+  for (let i = 1; i < NS; i++) rope.vel[i] += A * Math.sin(Math.PI * i / NS);
+  if (CH.init) for (let i = 1; i < CH.n; i++) CH.px[i] -= (Math.random() - 0.5) * 0.004 * (i / CH.n);
+  const N = b.key === 'roof' ? 46 : 38;
+  for (let i = 0; i < N; i++) {
+    const mat = b.mats[i % b.mats.length];
+    const up = Math.random() < 0.62;              // 多くは押し上げられて上へ、残りは下の部屋へ落ちる
+    const sp = (1.2 + Math.random() * 3.2) * b.power;
+    const ang = (Math.random() - 0.5) * 2.2;
+    const size = mat === 'tile' ? 0.22 + Math.random() * 0.12 : mat === 'joist' ? 0.12 + Math.random() * 0.25 : mat === 'fluff' ? 0.05 + Math.random() * 0.06 : 0.025 + Math.random() * 0.09;
+    BK.debris.push({
+      mat, x: x + (Math.random() - 0.5) * b.hole * 0.8, y: up ? y1 : y0,
+      vx: Math.sin(ang) * sp * (up ? 1 : 0.5), vy: up ? Math.cos(ang) * sp : -Math.random() * 1.2,
+      rot: Math.random() * 6, vr: (Math.random() - 0.5) * 18, w: size, h: size * (mat === 'joist' ? 0.12 : mat === 'tile' ? 0.45 : 0.55 + Math.random() * 0.4),
+      seed: Math.random() * 1000, rest: false,
+    });
+  }
+  // 粉じん（石膏ボードの粉・屋根の土ぼこり）
+  for (let i = 0; i < 22; i++) {
+    const up = i % 3 !== 0;
+    BK.dust.push({ x: x + (Math.random() - 0.5) * b.hole, y: up ? y1 : y0, vx: (Math.random() - 0.5) * 1.6 * b.power, vy: (up ? 1 : -0.6) * (0.4 + Math.random() * 1.4), r: 0.08 + Math.random() * 0.12, vr: 0.35 + Math.random() * 0.4, t: 0, life: 1.4 + Math.random() * 1.4, roof: b.key === 'roof' });
+  }
+}
+
+// 当たった板がたわみ、ひびが走る
+function drawBulge() {
+  if (!BK.hold) return;
+  const b = BK.hold.b, k = smooth(0, 0.13, BK.hold.t), x = BK.hold.x, y0 = b.y0(), y1 = b.y1();
+  const w = b.hole * 0.9, lift = 0.05 * k;
+  ctx.fillStyle = b.key === 'roof' ? '#4a4f58' : '#c9bfae';
+  ctx.beginPath(); ctx.moveTo(sx(x - w), sy(y0)); ctx.quadraticCurveTo(sx(x), sy(y0 + lift * 2), sx(x + w), sy(y0));
+  ctx.lineTo(sx(x + w), sy(y1)); ctx.quadraticCurveTo(sx(x), sy(y1 + lift * 2), sx(x - w), sy(y1)); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = `rgba(60,45,30,${0.7 * k})`; ctx.lineWidth = Math.max(1, 0.006 * cam.s);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI + 0.2, r = w * (0.5 + 0.5 * hash2(i, 9, 3)) * k;
+    ctx.beginPath(); ctx.moveTo(sx(x), sy(y0 + lift)); ctx.lineTo(sx(x + Math.cos(a) * r * 0.5), sy(y0 + lift * 0.6 - 0.01)); ctx.lineTo(sx(x + Math.cos(a) * r), sy(y0)); ctx.stroke();
+  }
+}
+
+// ===== 描画 =====
+function holeEdge(h, side, k) { // 割れ口のぎざぎざ（左右・上下でずらす）
+  return h.w / 2 * (0.75 + 0.45 * hash2(k, side, h.seed | 0));
+}
+function drawHoles() {
+  for (const h of BK.holes) {
+    const steps = 7;
+    // 穴の向こう（奥の壁・空）
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) { const t = i / steps, y = lerp(h.y0, h.y1, t); ctx.lineTo(sx(h.x - holeEdge(h, 0, i)), sy(y)); }
+    for (let i = steps; i >= 0; i--) { const t = i / steps, y = lerp(h.y0, h.y1, t); ctx.lineTo(sx(h.x + holeEdge(h, 1, i)), sy(y)); }
+    ctx.closePath();
+    ctx.fillStyle = h.key === 'roof' ? '#a9cdef' : h.key === 'ceil2' ? '#5b4f43' : '#e9dfcb';
+    ctx.fill();
+    // 割れ口の断面（明るい石膏・木口）
+    ctx.strokeStyle = h.key === 'roof' ? '#2f333a' : '#f6f1e6'; ctx.lineWidth = Math.max(1, 0.012 * cam.s); ctx.stroke();
+    // 垂れ下がった天井板のめくれ
+    if (h.key !== 'roof') {
+      for (const side of [-1, 1]) {
+        const ex = h.x + side * holeEdge(h, side < 0 ? 0 : 1, 0), len = h.w * (0.35 + 0.2 * hash2(3, side + 2, h.seed | 0));
+        const ang = (side < 0 ? 1 : -1) * (0.55 + 0.4 * hash2(4, side + 2, h.seed | 0));
+        ctx.save(); ctx.translate(sx(ex), sy(h.y0)); ctx.rotate(Math.PI / 2 + ang * -1 * 0 + (side < 0 ? -0.35 : 0.35));
+        ctx.fillStyle = '#e8e1d3'; ctx.fillRect(-0.006 * cam.s, 0, 0.012 * cam.s, len * cam.s);
+        ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(0, 0, 0.006 * cam.s, len * cam.s);
+        ctx.restore();
+      }
+      // 折れた根太の木口
+      ctx.fillStyle = '#a07548';
+      for (const side of [-1, 1]) ctx.fillRect(sx(h.x + side * h.w * 0.52) - 0.02 * cam.s, sy((h.y0 + h.y1) / 2 + 0.04), 0.04 * cam.s, 0.08 * cam.s);
+    }
+  }
+}
+function drawDebrisShape(p) {
+  const X = sx(p.x), Y = sy(p.y), w = Math.max(1.2, p.w * cam.s), hh = Math.max(1, p.h * cam.s);
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(p.rot);
+  if (p.mat === 'tile') {           // 瓦のかけら（曲面）
+    ctx.fillStyle = '#4a4f58'; ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.quadraticCurveTo(0, -hh * 1.4, w / 2, 0); ctx.lineTo(w * 0.4, hh * 0.35); ctx.quadraticCurveTo(0, -hh * 0.7, -w * 0.42, hh * 0.3); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(160,170,185,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-w * 0.3, -hh * 0.4); ctx.quadraticCurveTo(0, -hh * 1.1, w * 0.3, -hh * 0.4); ctx.stroke();
+  } else if (p.mat === 'joist' || p.mat === 'sheath') {
+    ctx.fillStyle = p.mat === 'joist' ? '#a07548' : '#8a6a45'; ctx.fillRect(-w / 2, -hh / 2, w, hh);
+    ctx.fillStyle = '#e2c59a'; ctx.fillRect(w / 2 - Math.max(1, hh), -hh / 2, Math.max(1, hh), hh); // 折れた白い木口
+  } else if (p.mat === 'fluff') {     // 断熱材（グラスウール）
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, w);
+    g.addColorStop(0, 'rgba(236,212,120,0.95)'); g.addColorStop(1, 'rgba(236,212,120,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, w, 0, 7); ctx.fill();
+  } else {                            // 石膏ボード・床板のかけら（不規則な多角形）
+    ctx.fillStyle = p.mat === 'floor' ? '#9c7149' : '#ece6da';
+    ctx.beginPath();
+    for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2, r = 0.5 + 0.5 * hash2(k, 7, p.seed | 0); ctx.lineTo(Math.cos(a) * w / 2 * r * 1.3, Math.sin(a) * hh / 2 * r * 1.3); }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(-w * 0.1, -hh * 0.1, w * 0.3, hh * 0.25);
+  }
+  ctx.restore();
+}
+function drawDebris() {
+  for (const d of BK.dust) {
+    const a = Math.sin(Math.PI * Math.min(1, d.t / d.life)) * (d.roof ? 0.4 : 0.6) * (1 - d.t / d.life * 0.5);
+    const X = sx(d.x), Y = sy(d.y), r = d.r * cam.s;
+    if (r < 1) continue;
+    const g = ctx.createRadialGradient(X, Y, 0, X, Y, r);
+    const c = d.roof ? '140,130,118' : '205,195,178';
+    g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`);
+    ctx.fillStyle = g; ctx.fillRect(X - r, Y - r, r * 2, r * 2);
+  }
+  for (const p of BK.debris) if (p.w * cam.s > 0.6) drawDebrisShape(p);
+}
+function drawFlash() {
+  if (BK.flash <= 0) return;
+  ctx.fillStyle = `rgba(255,250,240,${BK.flash * 0.5})`; ctx.fillRect(0, 0, W, H);
+}
+
+'use strict';
+// ===== ゲーム本体 =====
+let now = 0;
+const G = {
+  state: 'title', style: 'kanto', L: 0.0, maxL: 0, t: 0, started: false,
+  stress: 0, vUp: 0, vX: 0, accUp: 0, accX: 0, dragging: false, lastP: null,
+  tipDX: 0, grabT: 0, endT: 0, endKind: '', neck: 0.55, milestone: -1, temp: 1,
+  snap: null, moonT: 0, hintT: 0, dripT: 0, firstPull: true,
+};
+// 調整値（企画書の初期値を基準に、試遊で詰める前提）
+const TUNE = {
+  V0: 1.5,          // 最初の「許してもらえる速さ」（画面の高さ/秒）
+  THIN: 0.036,      // 細くなるほど限界が下がる度合い（ln(長さ)比例）
+  SHRINK: 0.05,     // 指を離している間の縮み（1秒に5%）
+  GROW: 1.4,        // 長くなってからの伸び倍率（画面1枚引くと e^1.32 倍）
+  TAU: 0.3,         // 粘弾性の応力がたまる時定数（秒）
+  SIDE: 1.8,        // 左右に振ったときの負担の倍率
+  WARN: 0.8,        // 震え始める負担
+  L0: 0.03,         // つまんで持ち上げた最初の長さ（m）
+};
+
+const ripples = [], steam = [], drips = [];
+// 弦（餅の揺れ）：直線からの横ずれを波として解く
+const NS = 40;
+const rope = { off: new Float32Array(NS + 1), vel: new Float32Array(NS + 1), lastTip: null };
+
+function thicknessFactor(L) { return 1 / (1 + TUNE.THIN * Math.log(Math.max(L, TUNE.L0) / TUNE.L0)); }
+function diameter(L) { return Math.sqrt(4 * MOCHI_VOLUME / (Math.PI * Math.max(L, 0.01))); }
+function sMax() { return Math.min(W * 0.66 / (BOWL.rx * 2), H * 0.5 / 0.26); }
+const BOWL_Y = () => H * 0.76;
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (G.state !== 'moon' && G.state !== 'result') { cam.ax = W / 2; cam.ay = BOWL_Y(); }
+}
+
+function reset() {
+  Object.assign(G, { L: 0, maxL: 0, t: 0, started: false, stress: 0, vUp: 0, vX: 0, accUp: 0, accX: 0, dragging: false, lastP: null, tipDX: 0, grabT: 0, endT: 0, endKind: '', milestone: 0, temp: 1, snap: null, moonT: 0, hintT: 0, firstPull: true, hist: [], cumUp: 0, cumX: 0 });
+  G.neck = 0.35 + Math.random() * 0.35;
+  rope.off.fill(0); rope.vel.fill(0); rope.lastTip = null; CH.init = false; resetBreakage();
+  ripples.length = steam.length = drips.length = 0;
+  cam.s = sMax(); cam.camX = 0; cam.camY = 0; cam.ax = W / 2; cam.ay = BOWL_Y();
+}
+
+// ===== 入力 =====
+function onDown(e) {
+  Snd.init();
+  const p = [e.clientX, e.clientY];
+  if (G.state === 'intro') { G.state = 'grab'; G.grabT = 0; hint(''); return; }
+  if (G.state === 'ready' || G.state === 'play') { G.dragging = true; G.lastP = p; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); }
+}
+function onMove(e) {
+  if (!G.dragging || !G.lastP) return;
+  const p = [e.clientX, e.clientY];
+  const dy = G.lastP[1] - p[1], dx = p[0] - G.lastP[0];
+  G.lastP = p;
+  if (G.state === 'ready' && dy > 2) { G.state = 'play'; G.started = true; hint(''); }
+  if (G.state !== 'play') return;
+  if (dy > 0) {
+    G.accUp += dy;
+    const sm = sMax();
+    const linear = dy / sm;                       // 近くでは実寸どおり
+    const expo = G.L * (Math.exp(TUNE.GROW * dy / H) - 1); // 遠くでは倍々に
+    G.L += breakResist(Math.max(linear, expo));
+  }
+  G.accX += Math.abs(dx);
+  G.tipDX = clamp(G.tipDX + dx * 0.7, -W * 0.32, W * 0.32);
+}
+function onUp() { G.dragging = false; G.lastP = null; }
+
+// ===== 更新 =====
+function update(dt) {
+  if (G.state === 'grab') {
+    G.grabT += dt;
+    if (G.grabT > 0.42 && !G._kachi) { G._kachi = true; Snd.kachi(); }
+    G.L = G.grabT > 0.42 ? lerp(0.005, TUNE.L0, smooth(0.5, 1.0, G.grabT)) : 0;
+    if (G.grabT > 1.0) { G.state = 'ready'; G.L = TUNE.L0; G._kachi = false; hint('上へ引っぱって、餅を伸ばす'); }
+  }
+  if (G.state === 'play') {
+    G.t += dt;
+    // 直近0.12秒の移動量から速さを出す（入力の粒のばらつきに強く）
+    G.cumUp = (G.cumUp || 0) + G.accUp; G.cumX = (G.cumX || 0) + G.accX; G.accUp = G.accX = 0;
+    const tn = performance.now() / 1000;
+    (G.hist = G.hist || []).push([tn, G.cumUp, G.cumX]);
+    while (G.hist.length > 2 && tn - G.hist[1][0] > 0.12) G.hist.shift();
+    const h0 = G.hist[0], span = Math.max(0.05, tn - h0[0]);
+    G.vUp = G.dragging ? (G.cumUp - h0[1]) / H / span : G.vUp * Math.exp(-dt / 0.05);
+    G.vX = G.dragging ? (G.cumX - h0[2]) / H / span : G.vX * Math.exp(-dt / 0.05);
+    G.temp = 1 - G.t / PLAY_TIME;
+    const allow = TUNE.V0 * thicknessFactor(G.L) * (0.82 + 0.18 * G.temp);
+    const load = Math.hypot(G.vUp, TUNE.SIDE * G.vX) / allow;
+    G.stress += (load - G.stress) * (1 - Math.exp(-dt / TUNE.TAU));
+    if (G.dragging) { G.dbgLoad = (G.dbgLoad || 0) + load * dt; G.dbgDrag = (G.dbgDrag || 0) + dt; }
+    if (!G.dragging) G.L = Math.max(TUNE.L0, G.L * Math.exp(-TUNE.SHRINK * dt));
+    G.maxL = Math.max(G.maxL, G.L);
+    G.tipDX *= Math.exp(-1.6 * dt);
+    Snd.setStretch(G.vUp, smooth(TUNE.WARN - 0.1, 1, G.stress));
+    // 目印の通過
+    while (G.milestone < MILESTONES.length && G.L >= MILESTONES[G.milestone].L) {
+      const m = MILESTONES[G.milestone];
+      if (m.L >= MOON_SURFACE) break;
+      if (G.milestone > 0) { banner(m.name, m.sub); Snd.scene(G.milestone); }
+      G.milestone++;
+    }
+    if (G.L >= MOON_SURFACE) return startMoon();
+    if (G.stress > 1) return startSnap();
+    if (G.t >= PLAY_TIME) return startTimeup();
+    if (G.firstPull && G.t > 1.2) { G.firstPull = false; hint('細くなったら、ゆっくり。端まで来たら指を離して、下からたぐる'); G.hintT = 4.5; }
+  } else Snd.setStretch(0, 0);
+  if (G.hintT > 0) { G.hintT -= dt; if (G.hintT <= 0) hint(''); }
+  // カメラ
+  if (G.state !== 'moon' && G.state !== 'result') {
+    const sm = sMax(), hT = H * 0.5;
+    let sT = Math.min(sm, hT / Math.max(G.L, 1e-3));
+    const top = H * 0.1, need = (BOWL_Y() - top) / Math.max(G.L, 1e-3);
+    let ls = Math.log(cam.s); ls += (Math.log(sT) - ls) * (1 - Math.exp(-dt * 7));
+    cam.s = Math.min(Math.exp(ls), need, sm);
+    cam.ax = W / 2; cam.ay = BOWL_Y(); cam.camY = 0; cam.camX = 0;
+  }
+  if (G.state === 'moon') updateMoon(dt);
+  if (G.state === 'snap' || G.state === 'timeup') { G.endT += dt; if (G.endT > (G.state === 'snap' ? 1.7 : 1.6)) showResult(); }
+  if (G.snap) updateSnap(dt);
+  updateParticles(dt);
+  updateRope(dt);
+  updateChain(dt);
+  updateBreakage(dt);
+}
+
+function updateRope(dt) {
+  const tip = ropeTip();
+  if (rope.lastTip) {
+    const ddx = tip[0] - rope.lastTip[0];
+    for (let i = 1; i < NS; i++) rope.off[i] -= ddx * (i / NS) * 0.9;
+  }
+  rope.lastTip = tip;
+  const sub = 6, h = Math.min(dt, 0.033) / sub, kk = 26000, damp = 7;
+  const danger = smooth(TUNE.WARN, 1, G.stress);
+  const ni = Math.round(G.neck * NS);
+  for (let s = 0; s < sub; s++) {
+    for (let i = 1; i < NS; i++) {
+      let a = kk * (rope.off[i - 1] - 2 * rope.off[i] + rope.off[i + 1]) - damp * rope.vel[i];
+      if (danger > 0 && Math.abs(i - ni) < 6) a += (Math.random() - 0.5) * 90000 * danger;
+      rope.vel[i] += a * h;
+    }
+    for (let i = 1; i < NS; i++) rope.off[i] += rope.vel[i] * h;
+  }
+  for (let i = 1; i < NS; i++) rope.off[i] = clamp(rope.off[i], -W * 0.3, W * 0.3);
+}
+function ropeBase() { return [sx(ATTACH[0]), sy(ATTACH[1])]; }
+function ropeTip() { return [sx(tipWorldX()), sy(Math.max(G.L, 0.004))]; }
+
+function particleRate() { return clamp(cam.s / sMax(), 0, 1); }
+function updateParticles(dt) {
+  // 湯気
+  const nearK = smooth(0.02, 0.3, particleRate());
+  if (G.state !== 'result' && Math.random() < dt * 9 * nearK) steam.push({ x: (Math.random() - 0.5) * 0.1, y: 0.005, vx: (Math.random() - 0.5) * 0.004, vy: 0.012 + Math.random() * 0.01, t: 0, life: 2.5 + Math.random() * 1.5, r: 0.012 + Math.random() * 0.01, ph: Math.random() * 6 });
+  for (let i = steam.length - 1; i >= 0; i--) { const p = steam[i]; p.t += dt; p.x += (p.vx + Math.sin(p.t * 2 + p.ph) * 0.004) * dt; p.y += p.vy * dt; p.r += 0.006 * dt; if (p.t > p.life) steam.splice(i, 1); }
+  // だしの雫（持ち上げた餅の下の方から）
+  if ((G.state === 'play' || G.state === 'ready') && G.L > 0.06 && particleRate() > 0.15) {
+    G.dripT -= dt;
+    if (G.dripT <= 0 && G.L < 1.5) {
+      // だしは箸の塊の下から、しずくになって落ちる
+      G.dripT = 0.35 + Math.random() * 0.7;
+      drips.push({ x: tipWorldX() + (Math.random() - 0.3) * 0.006, y: G.L - 0.007, vy: 0, r: 0.0016 + Math.random() * 0.0012 });
+    }
+    G.ripT = (G.ripT || 0) - dt;
+    if (G.dragging && G.vUp > 0.25 && G.ripT <= 0) { G.ripT = 0.28; ripples.push({ x: ATTACH[0], t: 0 }); }
+  }
+  for (let i = drips.length - 1; i >= 0; i--) {
+    const d = drips[i]; d.vy -= 9.8 * dt; d.y += d.vy * dt;
+    if (d.y <= 0) { ripples.push({ x: d.x, t: 0 }); drips.splice(i, 1); if (Math.random() < 0.6) Snd.drip(); }
+  }
+  for (let i = ripples.length - 1; i >= 0; i--) { ripples[i].t += dt; if (ripples[i].t > 1) ripples.splice(i, 1); }
+}
+
+// ===== 終わり方 =====
+function startSnap() {
+  G.state = 'snap'; G.endT = 0; G.endKind = 'snap';
+  if (G.L < NEAR_MAX) breakChain();
+  Snd.putsun();
+  const b = ropeBase(), t = ropeTip();
+  G.snap = { t: 0, k: G.neck, up: 1, low: 1, side: Math.random() < 0.5 ? -1 : 1 };
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+function updateSnap(dt) {
+  const s = G.snap; s.t += dt;
+  // 切れた餅は弾性で両端へ縮み、下側は椀へ戻る
+  s.up = Math.max(0.1, Math.exp(-s.t / 0.1) * 0.9 + 0.1 + 0.05 * Math.sin(s.t * 38) * Math.exp(-s.t * 7));
+  s.low = Math.max(0.03, Math.exp(-s.t / 0.22) + 0.06 * Math.sin(s.t * 25) * Math.exp(-s.t * 5));
+}
+function startTimeup() { G.state = 'timeup'; G.endT = 0; G.endKind = 'time'; Snd.pon(); banner('時間切れ', '餅が冷めて、もう伸びない'); }
+function startMoon() {
+  G.L = MOON_SURFACE; G.maxL = MOON_SURFACE; G.state = 'moon'; G.moonT = 0; G.endKind = 'moon';
+  Snd.setStretch(0, 0); Snd.bell();
+  const Mc = MOON_SURFACE + MOON_R;
+  G._m0 = { s: cam.s, ay: sy(Mc) };
+  cam.camY = Mc; cam.ay = G._m0.ay;
+  banner('月に届いた', '2027年元日の朝、月面まで約38万5千km');
+}
+function updateMoon(dt) {
+  G.moonT += dt;
+  const k = smooth(0.2, 3.6, G.moonT);
+  const sT = Math.min(W * 0.34, H * 0.21) / MOON_R;
+  cam.s = Math.exp(lerp(Math.log(G._m0.s), Math.log(sT), k));
+  cam.ay = lerp(G._m0.ay, H * 0.36, k);
+  if (G.moonT > 8.5) showResult();
+}
+
+// ===== 描画 =====
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  drawSky();
+  drawEarth();
+  drawFarScenery();
+  drawAirSpace(G.t);
+  drawComparisons();
+  drawNeighborhood(G.t);
+  drawHouse();
+  drawMilestoneLines();
+  drawMoonWorld();
+  drawTable();
+  if (cam.s * BOWL.rx > 1.5) {
+    drawBowlBack();
+    drawBroth(G.style);
+    drawMochiBody(G.style);
+  }
+  drawDebris();
+  drawRope();
+  drawFront();
+  drawSteam();
+  drawFlash();
+  if (G.state === 'moon' || (G._card && G.endKind === 'moon')) drawMoonFinale();
+}
+function drawFront() {
+  // お椀の手前のふち（漆の光沢）
+  if (cam.s * BOWL.rx < 3) return;
+  const cx = sx(0), rimY = sy(BOWL.rim), rx = BOWL.rx * cam.s, ry = ellY(BOWL.rx) * cam.s;
+  ctx.strokeStyle = '#1a0c0a'; ctx.lineWidth = Math.max(1, 0.003 * cam.s);
+  ctx.beginPath(); ctx.ellipse(cx, rimY, rx, ry, 0, 0, Math.PI); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,240,220,0.45)'; ctx.lineWidth = Math.max(0.6, 0.0012 * cam.s);
+  ctx.beginPath(); ctx.ellipse(cx, rimY, rx * 0.995, ry * 0.97, 0, Math.PI * 0.15, Math.PI * 0.45); ctx.stroke();
+  // 箸（つまむ前・つまんだ後）
+  if (G.state === 'intro' || (G.state === 'grab' && G.grabT < 0.42)) {
+    const k = G.state === 'grab' ? smooth(0, 0.42, G.grabT) : 0;
+    const hover = 0.09 + Math.sin(now / 400) * 0.006;
+    drawChopsticks(sx(lerp(ATTACH[0] + 0.01, ATTACH[0], k)), sy(lerp(hover, ATTACH[1] + 0.002, k)), 0.06 * (1 - k));
+  }
+}
+function drawRope() {
+  if (G.state === 'title' || G.state === 'intro' || (G.state === 'grab' && G.grabT < 0.42)) return;
+  if (nearActive() && drawNearMochi()) return;
+  const b = ropeBase(), t = ropeTip();
+  const L = G.L, dPhys = diameter(L);
+  const nearK = clamp(cam.s / sMax(), 0, 1);
+  const dS = Math.min(0.022, dPhys);
+  const strandPx = Math.max(1.6, dS * cam.s);
+  const baseW = Math.max(strandPx, 0.04 * cam.s * (1 - smooth(0.03, 0.6, L) * 0.35));
+  const uT = Math.min(0.5, 0.03 / Math.max(L, 0.001)), uTop = 1 - Math.min(0.35, 0.012 / Math.max(L, 0.001));
+  const danger = smooth(TUNE.WARN, 1, G.stress);
+  const pts = [];
+  const dx = t[0] - b[0], dy = t[1] - b[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+  for (let i = 0; i <= NS; i++) {
+    const u = i / NS;
+    // 太さ：根元は餅本体から裾を引き、途中にくびれ、先は箸でつまんだ塊
+    let w = strandPx + (baseW - strandPx) * Math.exp(-u / (uT * 0.55));
+    if (u > uTop) w = lerp(w, strandPx * 1.25 + 0.008 * cam.s * nearK, smooth(uTop, 1, u));
+    const neck = Math.exp(-Math.pow((u - G.neck) / 0.08, 2));
+    w *= 1 - neck * (0.2 + 0.45 * danger) * smooth(0.05, 0.3, L);
+    const sag = Math.sin(Math.PI * u) * Math.min(0.004 * cam.s, 10) * nearK * smooth(0.05, 0.3, L);
+    pts.push([b[0] + dx * u + nx * rope.off[i], b[1] + dy * u + ny * rope.off[i] + sag, Math.max(1.2, w)]);
+  }
+  // 色：太いうちは乳白色、細いほど白く半透明に
+  const thin = smooth(0.012, 0.0004, dPhys);
+  if (G.snap) { drawSnapped(pts, thin); return; }
+  ribbon(pts, thin, danger);
+  // 先端の箸
+  drawChopsticks(t[0], t[1] - 1, 0.0);
+}
+function ribbon(pts, thin, danger) {
+  const n = pts.length;
+  const L = [], R = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)], c = pts[Math.min(n - 1, i + 1)];
+    let tx = c[0] - a[0], ty = c[1] - a[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
+    const w = pts[i][2] / 2;
+    L.push([pts[i][0] - ty * w, pts[i][1] + tx * w]); R.push([pts[i][0] + ty * w, pts[i][1] - tx * w]);
+  }
+  const far = pts[n - 1][2] < 3;
+  if (far) { // 遠くでは光る白い線
+    ctx.save(); ctx.shadowColor = 'rgba(255,255,255,0.8)'; ctx.shadowBlur = 6;
+  }
+  ctx.beginPath(); L.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+  for (let i = n - 1; i >= 0; i--) ctx.lineTo(R[i][0], R[i][1]);
+  ctx.closePath();
+  const b = pts[0], t = pts[n - 1];
+  const g = ctx.createLinearGradient(b[0], b[1], t[0], t[1]);
+  const body = `rgba(246,240,226,${1 - thin * 0.25})`, strand = `rgba(255,255,255,${0.9 - thin * 0.35})`;
+  g.addColorStop(0, body); g.addColorStop(0.2, strand);
+  const nk = clamp(G.neck, 0.1, 0.9);
+  g.addColorStop(nk, danger > 0.3 ? `rgba(255,255,255,${0.55 + 0.1 * Math.sin(now / 30)})` : strand);
+  g.addColorStop(0.92, strand); g.addColorStop(1, body);
+  ctx.fillStyle = g; ctx.fill();
+  if (far) ctx.restore();
+  // ハイライト（ぬめり）
+  if (pts[n >> 1][2] > 4) {
+    ctx.strokeStyle = `rgba(255,255,255,${0.55})`; ctx.lineWidth = Math.max(0.8, pts[n >> 1][2] * 0.12);
+    ctx.beginPath();
+    for (let i = 2; i < n - 2; i++) { const p = L[i], q = pts[i]; const x = lerp(q[0], p[0], 0.5), y = lerp(q[1], p[1], 0.5); i > 2 ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(150,130,100,0.18)'; ctx.lineWidth = Math.max(0.8, pts[n >> 1][2] * 0.15);
+    ctx.beginPath(); for (let i = 2; i < n - 2; i++) { const p = R[i], q = pts[i]; const x = lerp(q[0], p[0], 0.7), y = lerp(q[1], p[1], 0.7); i > 2 ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+  }
+}
+function drawSnapped(pts, thin) {
+  const s = G.snap, n = pts.length, k = Math.max(2, Math.round(s.k * (n - 1)));
+  const B = pts[0], T = pts[n - 1];
+  const lower = [], upper = [];
+  const lenLow = Math.hypot(pts[k][0] - B[0], pts[k][1] - B[1]);
+  for (let i = 0; i <= k; i++) {
+    const u = i / k, p = pts[i], f = s.low;
+    const droop = Math.sin(u * Math.PI / 2) * (1 - f) * f * 0.5 * lenLow * s.side;
+    lower.push([B[0] + (p[0] - B[0]) * f + droop, B[1] + (p[1] - B[1]) * f + (1 - f) * f * u * 30, p[2] * (1 + (1 - f) * 0.7) * (1 - 0.6 * u * u)]);
+  }
+  for (let i = k + 1; i < n; i++) {
+    const u = (i - k - 1) / Math.max(1, n - k - 2), p = pts[i], f = s.up;
+    upper.push([T[0] + (p[0] - T[0]) * f - (1 - u) * (1 - f) * 6 * s.side, T[1] + (p[1] - T[1]) * f, p[2] * (1 + (1 - f) * 0.5) * (0.4 + 0.6 * u)]);
+  }
+  if (lower.length > 2) ribbon(lower, thin, 0);
+  if (upper.length > 2) ribbon(upper, thin, 0);
+  drawChopsticks(T[0], T[1] - 1, 0.0);
+}
+function drawSteam() {
+  if (!steam.length) return;
+  for (const p of steam) {
+    const a = Math.sin(Math.PI * p.t / p.life) * 0.16;
+    const X = sx(p.x), Y = sy(p.y), r = p.r * cam.s;
+    if (r < 1) continue;
+    const g = ctx.createRadialGradient(X, Y, 0, X, Y, r);
+    g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(X - r, Y - r, r * 2, r * 2);
+  }
+  for (const d of drips) {
+    const X = sx(d.x), Y = sy(d.y), r = Math.max(1, d.r * cam.s);
+    ctx.fillStyle = G.style === 'kansai' ? 'rgba(240,225,190,0.85)' : 'rgba(225,175,95,0.75)';
+    ctx.beginPath(); ctx.ellipse(X, Y, r * 0.8, r * 1.15, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(X - r * 0.25, Y - r * 0.3, r * 0.25, 0, 7); ctx.fill();
+  }
+}
+
+// ===== 月 =====
+function drawMoonWorld() {
+  const Mc = MOON_SURFACE + MOON_R;
+  const X = sx(0), Y = sy(Mc), r = MOON_R * cam.s;
+  if (Y + r < -40 || r < 0.15) {
+    // 画面の上にある月の方向表示
+    return;
+  }
+  const rr = Math.max(r, 1.2);
+  const g = ctx.createRadialGradient(X, Y, rr, X, Y, rr * 3);
+  g.addColorStop(0, 'rgba(255,250,230,0.25)'); g.addColorStop(1, 'rgba(255,250,230,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, rr * 3, 0, 7); ctx.fill();
+  if (rr < 2) { ctx.fillStyle = '#f2eee2'; ctx.beginPath(); ctx.arc(X, Y, rr, 0, 7); ctx.fill(); return; }
+  const img = renderMoon(rr * 2 * Math.min(DPR, 1.5), 0.11);
+  ctx.drawImage(img, X - rr, Y - rr, rr * 2, rr * 2);
+}
+function drawMoonFinale() {
+  const t = G.moonT;
+  const Mc = MOON_SURFACE + MOON_R, X = sx(0), Y = sy(Mc), r = MOON_R * cam.s;
+  // うさぎの見立て（JAXA教材：耳=豊かの海・神酒の海、顔=静かの海）
+  const a = smooth(3.6, 4.6, t);
+  if (a > 0) {
+    ctx.save(); ctx.globalAlpha = a;
+    const P = (la, lo) => { const p = moonProj(la, lo); return [X + p[0] * r, Y - p[1] * r]; };
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(255,215,120,0.9)'; ctx.lineWidth = 1.5;
+    for (const [la, lo, rad] of [[-7.8, 51, 12], [-15, 35, 6], [8.5, 31, 13], [28, 17, 10.5], [33, -16, 17]]) {
+      const c = P(la, lo); ctx.beginPath(); ctx.arc(c[0], c[1], rad * DEG * r, 0, 7); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    let c = P(-12, 46); label(c[0] + 8, c[1] + 18, '耳（豊かの海・神酒の海）', a, 'center', 11, '255,225,150');
+    c = P(8.5, 31); label(c[0] + 10, c[1] - 4, '顔（静かの海）', a, 'left', 11, '255,225,150');
+    ctx.restore();
+  }
+  // 到着地点の拡大：本当にいた、餅つきうさぎ
+  const b = smooth(5.0, 5.8, t);
+  if (b > 0) {
+    const ir = Math.min(W, H) * 0.16, ix = G._card ? X + r * 1.02 : W / 2 + (W > H ? r * 1.9 : 0), iy = G._card ? Y + r * 0.9 : W > H ? Y + r * 0.3 : Y + r + ir + 26;
+    ctx.save(); ctx.globalAlpha = b;
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(X, Y + r); ctx.lineTo(ix, iy - ir); ctx.stroke();
+    ctx.beginPath(); ctx.arc(ix, iy, ir, 0, 7); ctx.save(); ctx.clip();
+    ctx.fillStyle = '#1b1b22'; ctx.fillRect(ix - ir, iy - ir, ir * 2, ir * 2);
+    ctx.fillStyle = '#8d8a84'; ctx.fillRect(ix - ir, iy + ir * 0.35, ir * 2, ir);
+    for (let i = 0; i < 6; i++) { ctx.fillStyle = 'rgba(60,58,55,0.5)'; ctx.beginPath(); ctx.ellipse(ix - ir + hash2(i, 1, 4) * ir * 2, iy + ir * 0.5 + hash2(i, 2, 4) * ir * 0.4, ir * 0.12, ir * 0.03, 0, 0, 7); ctx.fill(); }
+    drawRabbit(ix + ir * 0.18, iy + ir * 0.38, ir * 0.62, t);
+    // 臼に落ちてくる餅
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(ix - ir * 0.28, iy - ir); ctx.quadraticCurveTo(ix - ir * 0.3, iy - ir * 0.2, ix - ir * 0.3, iy + ir * 0.12); ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ix, iy, ir, 0, 7); ctx.stroke();
+    label(ix, iy - ir - 10, '到着地点を拡大（約50万倍）', b, 'center', 10.5);
+    ctx.restore();
+  }
+}
+function drawRabbit(x, y, s, t) {
+  // 臼
+  const ux = x - s * 0.75;
+  ctx.fillStyle = '#7a5230'; ctx.beginPath(); ctx.moveTo(ux - s * 0.28, y - s * 0.3); ctx.lineTo(ux + s * 0.28, y - s * 0.3); ctx.lineTo(ux + s * 0.22, y); ctx.lineTo(ux - s * 0.22, y); ctx.fill();
+  ctx.fillStyle = '#5b3a1e'; ctx.beginPath(); ctx.ellipse(ux, y - s * 0.3, s * 0.28, s * 0.07, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fbf8f0'; ctx.beginPath(); ctx.ellipse(ux, y - s * 0.33, s * 0.18, s * 0.06, 0, 0, 7); ctx.fill();
+  // 杵の動き
+  const ph = (Math.sin(t * 6) + 1) / 2;
+  const ang = lerp(-1.1, 0.15, ph);
+  // うさぎ（体）
+  ctx.fillStyle = '#f4f1ea';
+  ctx.beginPath(); ctx.ellipse(x, y - s * 0.32, s * 0.22, s * 0.3, -0.15, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x - s * 0.05, y - s * 0.72, s * 0.16, s * 0.14, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x - s * 0.02, y - s * 1.0, s * 0.045, s * 0.2, 0.15, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x - s * 0.12, y - s * 0.98, s * 0.045, s * 0.19, -0.25, 0, 7); ctx.fill();
+  ctx.fillStyle = '#f2b8b8';
+  ctx.beginPath(); ctx.ellipse(x - s * 0.02, y - s * 0.98, s * 0.02, s * 0.13, 0.15, 0, 7); ctx.fill();
+  ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.arc(x - s * 0.13, y - s * 0.74, s * 0.02, 0, 7); ctx.fill();
+  ctx.fillStyle = '#e8e3d8'; ctx.beginPath(); ctx.ellipse(x + s * 0.12, y - s * 0.05, s * 0.12, s * 0.05, 0, 0, 7); ctx.fill();
+  // 杵
+  ctx.save(); ctx.translate(x - s * 0.15, y - s * 0.5); ctx.rotate(ang);
+  ctx.fillStyle = '#9a6a3a'; ctx.fillRect(-s * 0.02, -s * 0.05, s * 0.04, s * 0.5);
+  ctx.save(); ctx.translate(0, s * 0.5); ctx.rotate(Math.PI / 2 - 0.0);
+  ctx.fillStyle = '#b07a44'; ctx.fillRect(-s * 0.08, -s * 0.38, s * 0.16, s * 0.34); ctx.restore();
+  ctx.restore();
+  if (ph > 0.94 && !G._pound) { G._pound = true; Snd.kachi(0.4); }
+  if (ph < 0.5) G._pound = false;
+}
+
+// ===== 表示まわり =====
+function fmtLen(L) {
+  if (L < 1) return (L * 100).toFixed(1) + 'cm';
+  if (L < 100) return L.toFixed(2) + 'm';
+  if (L < 100e3) return Math.round(L).toLocaleString('ja-JP') + 'm';
+  return Math.round(L / 1000).toLocaleString('ja-JP') + 'km';
+}
+function fmtD(d) {
+  if (d >= 0.001) return (d * 1000).toFixed(d > 0.01 ? 0 : 1) + 'mm';
+  if (d >= 1e-6) return (d * 1e6).toFixed(d > 1e-5 ? 0 : 1) + 'µm';
+  return (d * 1e9).toFixed(0) + 'nm';
+}
+function thickName(d) { for (const t of THICK) if (d >= t.d) return t.n; return THICK[THICK.length - 1].n; }
+function compareText(L) {
+  if (L >= MOON_SURFACE) return '月まで届いた';
+  for (const c of COMPARE) {
+    if (L >= c.L && c.u) { const r = L / c.L; return `${c.n}${r < 10 ? r.toFixed(1) : Math.round(r)}${c.u}分`; }
+  }
+  return `お椀の高さの${Math.max(1, L / 0.07).toFixed(1)}倍`;
+}
+function placeName(L) {
+  let p = MILESTONES[0].name;
+  for (const m of MILESTONES) if (L >= m.L) p = m.name;
+  return p;
+}
+const $ = id => document.getElementById(id);
+let bannerTimer = 0;
+function banner(a, b) {
+  const el = $('banner'); el.innerHTML = `<b>${a}</b><span>${b}</span>`;
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(bannerTimer); bannerTimer = setTimeout(() => el.classList.remove('on'), 2200);
+}
+function hint(t) { const el = $('hint'); el.textContent = t; el.classList.toggle('on', !!t); }
+function hud() {
+  const show = G.state === 'ready' || G.state === 'play' || G.state === 'snap' || G.state === 'timeup';
+  $('hud').classList.toggle('on', show);
+  if (!show) return;
+  $('len').textContent = fmtLen(G.L);
+  const d = diameter(G.L);
+  $('thick').textContent = `太さ ${fmtD(d)}・${thickName(d)}`;
+  const left = Math.max(0, PLAY_TIME - G.t);
+  $('timer').style.setProperty('--p', (left / PLAY_TIME * 100).toFixed(1));
+  $('timerNum').textContent = Math.ceil(left);
+  $('moonDist').textContent = G.L > 30e3 ? `▲ 月面まで あと${fmtLen(MOON_SURFACE - G.L)}` : '';
+  $('temp').textContent = `餅 ${Math.round(lerp(38, 72, G.state === 'ready' ? 1 : G.temp))}℃`;
+}
+
+// ===== 結果画面 =====
+function showResult() {
+  if (G.state === 'result') return;
+  const kind = G.endKind;
+  G.state = 'result';
+  const L = kind === 'moon' ? MOON_SURFACE : G.L;
+  const tt = kind === 'moon' ? TITLES[TITLES.length - 1] : TITLES.find(x => L < x.max);
+  const fo = kind === 'moon' ? FORTUNES[FORTUNES.length - 1] : FORTUNES.find(x => L < x.max);
+  const cmp = compareText(L), place = kind === 'moon' ? '月面' : placeName(L);
+  const card = makeCard(L, tt.t, fo, cmp, place, kind);
+  $('cardImg').src = card;
+  $('result').classList.add('on');
+  // 投稿文（URLは x.com 側でリンクカードになる）
+  const text = `お正月の餅が\n${fmtLen(L)}（${cmp}）伸びました。今年の運勢は${fo.f}\n#餅ゲーム`;
+  $('post').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(SHARE_URL);
+  // 画像は先に用意しておく（押した瞬間に保存できるように）
+  G._cardBlob = null;
+  G._cardCanvas.toBlob(b => { G._cardBlob = b; }, 'image/png');
+  const fname = `mochi-${kind === 'moon' ? 'moon' : Math.round(L * 100) + 'cm'}.png`;
+  const sv = $('saveImg'), note = $('shareNote');
+  sv.disabled = false;
+  if (DL) {
+    sv.textContent = '① 画像を保存';
+    note.textContent = '保存した画像を、② の投稿画面で添付してください';
+    sv.onclick = async () => {
+      if (!G._cardBlob) return;
+      sv.disabled = true;
+      try { await DL.save({ filename: fname, data: G._cardBlob }); sv.textContent = '保存しました'; note.textContent = '② を押して、投稿画面で画像を添付してください'; }
+      catch (e) {
+        const c = e && e.code;
+        sv.textContent = c === 'declined' ? '① 画像を保存' : '保存できませんでした';
+        if (c !== 'declined') note.textContent = '画像を長押し（PCは右クリック）して保存してください';
+      }
+      sv.disabled = false;
+    };
+  } else {
+    // 普通のWebページ（GitHub Pages）：スマホは共有メニューで画像ごとXへ、PCはダウンロード
+    const canShareFile = () => { try { return !!(navigator.canShare && G._cardBlob && navigator.canShare({ files: [new File([G._cardBlob], fname, { type: 'image/png' })] })); } catch (e) { return false; } };
+    const mobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
+    sv.textContent = mobile && navigator.canShare ? '① 画像つきで共有' : '① 画像を保存';
+    note.textContent = mobile && navigator.canShare ? '共有メニューからXを選ぶと、画像と文章がそのまま入ります' : '保存した画像を、② の投稿画面で添付してください';
+    sv.onclick = async () => {
+      if (!G._cardBlob) return;
+      if (mobile && canShareFile()) {
+        try { await navigator.share({ files: [new File([G._cardBlob], fname, { type: 'image/png' })], text: text + '\n' + SHARE_URL }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      try {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(G._cardBlob); a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        sv.textContent = '保存しました'; note.textContent = '② を押して、投稿画面で画像を添付してください';
+      } catch (e) { note.textContent = '画像を長押し（PCは右クリック）して保存してください'; }
+    };
+  }
+  const full = text + '\n' + SHARE_URL;
+  $('copy').textContent = '投稿文をコピー';
+  $('copy').onclick = () => {
+    try { navigator.clipboard.writeText(full).then(() => { $('copy').textContent = 'コピーしました'; }, () => { $('copy').textContent = 'コピーできませんでした'; }); } catch (e) { $('copy').textContent = 'コピーできませんでした'; }
+  };
+}
+function renderScene(c, kind, L) {
+  const save = { W, H, DPR, ctx, s: cam.s, ax: cam.ax, ay: cam.ay, camX: cam.camX, camY: cam.camY, flash: BK.flash };
+  cam.shx = cam.shy = 0; BK.flash = 0;
+  DPR = 2; W = c.width / 2; H = c.height / 2; ctx = c.getContext('2d'); ctx.setTransform(2, 0, 0, 2, 0, 0);
+  G._card = true;
+  if (kind === 'moon') {
+    cam.camX = 0; cam.camY = MOON_SURFACE + MOON_R; cam.ax = W * 0.42; cam.ay = H * 0.6; cam.s = W * 0.3 / MOON_R;
+  } else {
+    cam.camX = 0; cam.camY = 0; cam.ax = W / 2; cam.ay = H * 0.8;
+    cam.s = Math.min(sMax(), (H * 0.8 - H * 0.44) / Math.max(L, 0.01));
+  }
+  try { draw(); } finally {
+    G._card = false;
+    W = save.W; H = save.H; DPR = save.DPR; ctx = save.ctx;
+    Object.assign(cam, { s: save.s, ax: save.ax, ay: save.ay, camX: save.camX, camY: save.camY }); BK.flash = save.flash;
+  }
+}
+function makeCard(L, title, fo, cmp, place, kind) {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+  renderScene(c, kind, L);
+  const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
+  const sh1 = g.createLinearGradient(0, 0, 0, 1350);
+  sh1.addColorStop(0, 'rgba(10,8,6,0.62)'); sh1.addColorStop(0.36, 'rgba(10,8,6,0.25)'); sh1.addColorStop(0.5, 'rgba(10,8,6,0)'); sh1.addColorStop(0.88, 'rgba(10,8,6,0)'); sh1.addColorStop(1, 'rgba(10,8,6,0.6)');
+  g.fillStyle = sh1; g.fillRect(0, 0, 1080, 1350);
+  const mincho = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif';
+  const gothic = '"Hiragino Sans","Noto Sans JP",system-ui,sans-serif';
+  g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 16;
+  g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.font = `600 32px ${gothic}`; g.globalAlpha = 0.9; g.fillText('お正月の餅をどこまでも伸ばす', 64, 96); g.globalAlpha = 1;
+  g.font = `700 ${fmtLen(L).length > 7 ? 118 : 132}px ${mincho}`; g.fillText(fmtLen(L), 58, 236);
+  g.font = `700 44px ${gothic}`; g.fillText(cmp, 64, 304);
+  g.font = `700 50px ${mincho}`; g.fillText(`「${title}」`, 44, 384);
+  g.font = `500 28px ${gothic}`; g.globalAlpha = 0.92;
+  g.fillText(kind === 'moon' ? '2027年元日の朝の月（月齢22.6・下弦のころ）' : `${kind === 'snap' ? 'プツンと切れた' : '時間切れ（餅が冷めた）'}　最後の景色：${place}`, 64, 438);
+  g.fillText(`${G.style === 'kansai' ? '関西風 丸餅・白味噌' : '関東風 角餅・すまし'}　2027年 元日　#餅ゲーム`, 64, 1300); g.globalAlpha = 1;
+  g.shadowBlur = 0;
+  // おみくじ
+  const ox = 872, oy = 52, ow = 164, oh = 282;
+  g.fillStyle = '#fbf7ee'; g.fillRect(ox, oy, ow, oh);
+  g.strokeStyle = '#c4161c'; g.lineWidth = 5; g.strokeRect(ox + 9, oy + 9, ow - 18, oh - 18);
+  g.fillStyle = '#c4161c'; g.font = `600 25px ${mincho}`; g.textAlign = 'center';
+  g.fillText('今年の運勢', ox + ow / 2, oy + 54);
+  if (fo.f.length > 1) { g.font = `700 88px ${mincho}`; g.fillText(fo.f[0], ox + ow / 2, oy + 150); g.fillText(fo.f[1], ox + ow / 2, oy + 245); }
+  else { g.font = `700 120px ${mincho}`; g.fillText(fo.f, ox + ow / 2, oy + 205); }
+  G._cardCanvas = c;
+  return c.toDataURL('image/png');
+}
+
+// ===== ループ =====
+let lastT = 0;
+// このゲームの共有リンク（GitHub Pages の公開アドレス）
+const SHARE_URL = 'https://hamu86egg-cmd.github.io/mochi-game/';
+let DL = null; // 画像保存（使えない環境では null）
+function frame(ts) {
+  let dt = Math.min(0.05, (ts - lastT) / 1000 || 0.016); lastT = ts; now = ts;
+  if (BK.slow > 0) dt *= 0.3; // 突き破った瞬間のスローモーション
+  update(dt); draw(); hud();
+  requestAnimationFrame(frame);
+}
+
+function start(style) {
+  G.style = style; reset(); G.state = 'intro';
+  $('title').classList.remove('on'); $('result').classList.remove('on');
+  hint('お椀の餅をタップして、箸でつまむ');
+  Snd.init();
+}
+function boot() {
+  cv = $('c'); ctx = cv.getContext('2d');
+  resize(); window.addEventListener('resize', resize);
+  cv.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
+  document.querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => start(b.dataset.style)));
+  $('again').onclick = () => start(G.style);
+  $('change').onclick = () => { $('result').classList.remove('on'); G.state = 'title'; reset(); $('title').classList.add('on'); };
+  $('mute').onclick = () => { Snd.setMuted(!Snd.muted); $('mute').textContent = Snd.muted ? '音：オフ' : '音：オン'; };
+  reset();
+  // 画像保存の機能は、ページの外側（Claudeの画面）が用意できたら使える
+  let tries = 0;
+  const askDL = () => {
+    try { if (window.claude && window.claude.use) { window.claude.use('downloads').then(d => { DL = d; }, () => {}); return; } } catch (e) {}
+    if (++tries < 20) setTimeout(askDL, 500);
+  };
+  askDL();
+  setTimeout(() => { buildEarth(); buildMoon(); $('loading').remove(); requestAnimationFrame(frame); }, 30);
+  window.__G = G; window.__TUNE = TUNE; window.__CH = CH; // 調整・試遊用
+}
+window.addEventListener('DOMContentLoaded', boot);
+
+</script>
+</body>
+</html>

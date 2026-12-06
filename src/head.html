@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="description" content="箸でつまんで、上へ引く。急ぐと切れる。天井を突き破り、富士山を越え、月まで届くか。2027年元日のお雑煮ゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="お正月の餅をどこまでも伸ばす">
+<meta property="og:description" content="箸でつまんで、上へ引く。急ぐと切れる。天井を突き破り、富士山を越え、月まで届くか。">
+<meta property="og:url" content="https://hamu86egg-cmd.github.io/mochi-game/">
+<meta property="og:image" content="https://hamu86egg-cmd.github.io/mochi-game/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="お正月の餅をどこまでも伸ばす">
+<meta name="twitter:description" content="箸でつまんで、上へ引く。急ぐと切れる。月まで届くか。">
+<meta name="twitter:image" content="https://hamu86egg-cmd.github.io/mochi-game/thumb.jpg">
+<title>お正月の餅をどこまでも伸ばす</title>
+<style>
+:root{--red:#c4161c;--ink:#1b1410;--paper:#fbf7ee;--gold:#d4a53a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0a08;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:#fff;overscroll-behavior:none}
+canvas{display:block;touch-action:none;position:fixed;inset:0}
+.mincho{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#0d0a08;z-index:50;font-size:14px;letter-spacing:.1em;opacity:.8}
+/* タイトル */
+#title{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 22px calc(34px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(10,6,4,.15) 0%,rgba(10,6,4,0) 30%,rgba(10,6,4,.55) 62%,rgba(10,6,4,.92) 100%)}
+#title.on{display:flex}
+#title .k{font-size:13px;letter-spacing:.35em;color:#f3d48a;margin-bottom:10px}
+#title h1{margin:0 0 6px;font-size:clamp(30px,8.4vw,46px);line-height:1.25;text-align:center;font-weight:700;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+#title p{margin:6px 0 22px;font-size:14px;line-height:1.7;opacity:.88;text-align:center;max-width:420px}
+.choices{display:flex;gap:12px;width:100%;max-width:440px}
+.choice{flex:1;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;border-radius:16px;padding:14px 10px 12px;cursor:pointer;text-align:center;transition:transform .12s,background .2s}
+.choice:active{transform:scale(.97)}
+.choice:hover{background:rgba(255,255,255,.16)}
+.choice b{display:block;font-size:17px;margin-bottom:4px}
+.choice span{font-size:12px;opacity:.8}
+.choice i{display:block;width:44px;height:30px;margin:0 auto 8px;border-radius:6px}
+.choice[data-style=kanto] i{background:linear-gradient(135deg,#f6efdf 60%,#c08a4a);border-radius:5px;box-shadow:0 0 0 8px rgba(214,150,70,.45)}
+.choice[data-style=kansai] i{background:radial-gradient(circle at 40% 35%,#fff,#efe7d4);border-radius:50%;width:34px;height:34px;box-shadow:0 0 0 8px rgba(236,220,186,.6)}
+.small{font-size:11px;opacity:.6;margin-top:14px;text-align:center;line-height:1.6}
+/* HUD */
+#hud{position:fixed;left:0;right:0;top:0;z-index:10;padding:calc(12px + env(safe-area-inset-top)) 16px 26px;background:linear-gradient(180deg,rgba(0,0,0,.32),rgba(0,0,0,0));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;opacity:0;transition:opacity .3s}
+#hud.on{opacity:1}
+#len{font-size:clamp(34px,10vw,54px);font-weight:800;letter-spacing:-.01em;line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.55);font-variant-numeric:tabular-nums}
+#moonDist{font-size:12px;margin-top:6px;color:#ffe7b0;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#thick,#temp{font-size:12px;margin-top:6px;opacity:.92;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#timer{--p:100;width:52px;height:52px;border-radius:50%;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.18) 0);display:grid;place-items:center;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+#timer::before{content:"";position:absolute;width:44px;height:44px;border-radius:50%;background:rgba(20,14,10,.62)}
+#timerNum{position:relative;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+#banner{position:fixed;left:50%;top:22%;transform:translate(-50%,-8px);z-index:12;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s;white-space:nowrap}
+#banner.on{opacity:1;transform:translate(-50%,0)}
+#banner b{display:block;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:clamp(26px,7.5vw,38px);text-shadow:0 2px 14px rgba(0,0,0,.6)}
+#banner span{display:inline-block;margin-top:6px;font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.35)}
+#hint{position:fixed;left:50%;bottom:calc(58px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:11;width:max-content;max-width:min(90vw,460px);text-align:center;font-size:14px;line-height:1.6;padding:10px 16px;border-radius:14px;background:rgba(20,12,8,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .3s;pointer-events:none}
+#hint.on{opacity:1}
+#mute{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;font-size:11px;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:5px 10px;cursor:pointer}
+/* 結果 */
+#result{position:fixed;inset:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:rgba(8,6,4,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#result.on{display:flex;animation:fade .4s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#cardImg{max-width:min(100%,460px);max-height:calc(100% - 210px);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:460px;width:100%}
+.btns a{display:flex;align-items:center;justify-content:center;flex:1;min-width:120px;border-radius:12px;padding:13px 12px;font-size:15px;font-weight:700;text-align:center;text-decoration:none}
+.btns button{flex:1;min-width:120px;border:0;border-radius:12px;padding:13px 12px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+#post{background:#000;color:#fff;border:1px solid rgba(255,255,255,.35)}
+#saveImg{background:#fff;color:#111}
+#saveImg:disabled{opacity:.75}
+#shareNote{font-size:12px;opacity:.85;text-align:center;max-width:460px;line-height:1.5;margin-top:-4px}
+.btns.sub button{min-width:96px}
+#again{background:var(--red);color:#fff}
+#copy,#change{background:rgba(255,255,255,.12);color:#fff;font-weight:500;font-size:13px;padding:10px}
+.btns.sub #again{font-size:14px;padding:10px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="loading">お雑煮を温めています…</div>
+<div id="title" class="on">
+  <div class="k">2027　元日</div>
+  <h1 class="mincho">お正月の餅を<br>どこまでも伸ばす</h1>
+  <p>箸でつまんで、上へ引く。ゆっくりなら伸びて、急ぐと切れる。<br>伸ばし続けると、町を越え、富士山を越え……</p>
+  <div class="choices">
+    <button class="choice" data-style="kanto"><i></i><b>関東風</b><span>焼いた角餅・すまし</span></button>
+    <button class="choice" data-style="kansai"><i></i><b>関西風</b><span>煮た丸餅・白味噌</span></button>
+  </div>
+  <div class="small">音が出ます　・　1回 約30秒（デモ版）</div>
+</div>
+<div id="hud">
+  <div><div id="len">0cm</div><div id="thick"></div><div id="temp"></div><div id="moonDist"></div></div>
+  <div id="timer"><span id="timerNum">30</span></div>
+</div>
+<div id="banner"></div>
+<div id="hint"></div>
+<button id="mute">音：オン</button>
+<div id="result">
+  <img id="cardImg" alt="結果の画像（長押し・右クリックで保存できます）">
+  <div class="btns">
+    <button id="saveImg">① 画像を保存</button>
+    <a id="post" target="_blank" rel="noopener">② Xに投稿</a>
+  </div>
+  <div id="shareNote"></div>
+  <div class="btns sub">
+    <button id="copy">投稿文をコピー</button>
+    <button id="again">もう一回</button>
+    <button id="change">お雑煮を変える</button>
+  </div>
+</div>
+</div>
